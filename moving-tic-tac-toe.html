@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moving Tic-Tac-Toe vs Computer</title>
+<style>
+  :root {
+    --bg: #14161a;
+    --tray: #1d1f24;
+    --cell: #2a2c31;
+    --x: #f3e6a0;
+    --o: #5cff5c;
+    --sel: #ffffff;
+    --hint: rgba(92, 255, 92, 0.18);
+    --text: #e8e8e8;
+    --muted: #9aa0a6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 20%, #23262c, var(--bg) 70%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 12px 40px;
+  }
+  h1 { margin: 6px 0 4px; font-size: 1.6rem; letter-spacing: 0.5px; }
+  .sub { color: var(--muted); margin: 0 0 16px; font-size: 0.95rem; text-align: center; max-width: 420px; }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+    margin-bottom: 16px;
+  }
+  .controls label { font-size: 0.85rem; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  select, button {
+    background: #2b2e34; color: var(--text); border: 1px solid #3c4047;
+    border-radius: 8px; padding: 8px 12px; font-size: 0.95rem; cursor: pointer;
+  }
+  button.primary { background: #3a7d3a; border-color: #4caf50; font-weight: 600; }
+  button:hover { filter: brightness(1.15); }
+  .status {
+    min-height: 2.4em; font-size: 1.1rem; font-weight: 600; text-align: center;
+    margin-bottom: 12px; display: flex; align-items: center; justify-content: center;
+  }
+  .tray {
+    background: linear-gradient(145deg, #2a2c31, var(--tray));
+    padding: 14px; border-radius: 18px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+  .board {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    width: min(84vw, 360px); aspect-ratio: 1;
+  }
+  .cell {
+    background: var(--cell); border-radius: 12px;
+    box-shadow: inset 0 4px 10px rgba(0,0,0,0.7);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; position: relative; transition: background 0.15s;
+    user-select: none;
+  }
+  .cell.target { background: #2f3a2f; }
+  .cell.target::after {
+    content: ""; width: 22%; height: 22%; border-radius: 50%; background: var(--hint);
+  }
+  .cell.win { background: #3a3a22; }
+  .piece { width: 72%; height: 72%; transition: transform 0.15s; }
+  .piece.x { filter: drop-shadow(0 0 6px rgba(243,230,160,0.55)); }
+  .piece.o { filter: drop-shadow(0 0 10px rgba(92,255,92,0.75)); }
+  .cell.selected .piece { transform: scale(1.12); }
+  .cell.selected { outline: 3px solid var(--sel); outline-offset: -3px; }
+  .cell.movable .piece { animation: pulse 1.4s infinite; }
+  .cell.last { box-shadow: inset 0 4px 10px rgba(0,0,0,0.7), 0 0 0 2px rgba(255,255,255,0.18); }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+  .score { display: flex; gap: 18px; margin-top: 16px; font-size: 0.95rem; color: var(--muted); }
+  .score b { color: var(--text); }
+  .rules {
+    margin-top: 22px; max-width: 420px; font-size: 0.9rem; color: var(--muted);
+    line-height: 1.5; background: rgba(255,255,255,0.03); padding: 12px 16px; border-radius: 10px;
+  }
+  .rules h3 { margin: 0 0 6px; color: var(--text); font-size: 1rem; }
+  .rules ol { margin: 0; padding-left: 18px; }
+</style>
+</head>
+<body>
+  <h1>Moving Tic-Tac-Toe</h1>
+  <p class="sub">Each side has only 3 pieces. Place them, then keep sliding them around until someone makes a line of three.</p>
+
+  <div class="controls">
+    <label>Difficulty
+      <select id="difficulty">
+        <option value="easy">Easy</option>
+        <option value="medium" selected>Medium</option>
+        <option value="hard">Hard (unbeatable-ish)</option>
+      </select>
+    </label>
+    <label>Who starts
+      <select id="starter">
+        <option value="human" selected>You (X)</option>
+        <option value="ai">Computer (O)</option>
+      </select>
+    </label>
+    <label>Move rule
+      <select id="moveRule">
+        <option value="any" selected>Move to any empty cell</option>
+        <option value="adjacent">Move to a neighbouring cell only</option>
+      </select>
+    </label>
+    <label>&nbsp;
+      <button class="primary" id="newGame">New game</button>
+    </label>
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <div class="tray"><div class="board" id="board"></div></div>
+
+  <div class="score">
+    <span>You (X): <b id="sX">0</b></span>
+    <span>Computer (O): <b id="sO">0</b></span>
+    <span>Draws: <b id="sD">0</b></span>
+  </div>
+
+  <div class="rules">
+    <h3>How to play</h3>
+    <ol>
+      <li>You are <b style="color:var(--x)">X</b>, the computer is <b style="color:var(--o)">O</b>. Each player has just 3 pieces.</li>
+      <li><b>Placing:</b> take turns placing your 3 pieces on empty cells.</li>
+      <li><b>Moving:</b> once all 6 pieces are on the board, on your turn tap one of your pieces, then tap an empty cell to move it there.</li>
+      <li>First to get 3 in a row (row, column or diagonal) wins.</li>
+      <li>If the same position repeats 3 times, the game is a draw.</li>
+    </ol>
+  </div>
+
+<script>
+(() => {
+  const HUMAN = 'X', AI = 'O';
+  const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  // Neighbours including diagonals
+  const NEIGH = [];
+  for (let i = 0; i < 9; i++) {
+    const r = Math.floor(i / 3), c = i % 3, n = [];
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      if (!dr && !dc) continue;
+      const rr = r + dr, cc = c + dc;
+      if (rr >= 0 && rr < 3 && cc >= 0 && cc < 3) n.push(rr * 3 + cc);
+    }
+    NEIGH.push(n);
+  }
+
+  const boardEl = document.getElementById('board');
+  const statusEl = document.getElementById('status');
+  const diffEl = document.getElementById('difficulty');
+  const starterEl = document.getElementById('starter');
+  const ruleEl = document.getElementById('moveRule');
+  const score = { X: 0, O: 0, D: 0 };
+
+  let board, turn, selected, gameOver, history, lastMove, thinking;
+
+  const SVG_X = `<svg class="piece x" viewBox="0 0 100 100"><g stroke="var(--x)" stroke-width="22" stroke-linecap="round"><line x1="20" y1="20" x2="80" y2="80"/><line x1="80" y1="20" x2="20" y2="80"/></g></svg>`;
+  const SVG_O = `<svg class="piece o" viewBox="0 0 100 100"><circle cx="50" cy="50" r="31" fill="none" stroke="var(--o)" stroke-width="20"/></svg>`;
+
+  const cells = [];
+  for (let i = 0; i < 9; i++) {
+    const d = document.createElement('div');
+    d.className = 'cell';
+    d.addEventListener('click', () => onCellClick(i));
+    boardEl.appendChild(d);
+    cells.push(d);
+  }
+
+  const count = (b, p) => b.reduce((n, v) => n + (v === p ? 1 : 0), 0);
+  const placing = (b, p) => count(b, p) < 3;
+  const other = p => (p === 'X' ? 'O' : 'X');
+
+  function winnerLine(b) {
+    for (const l of LINES) if (b[l[0]] && b[l[0]] === b[l[1]] && b[l[1]] === b[l[2]]) return l;
+    return null;
+  }
+
+  // Moves are [from, to]; from = -1 for a placement.
+  function legalMoves(b, p) {
+    const moves = [];
+    if (placing(b, p)) {
+      for (let i = 0; i < 9; i++) if (!b[i]) moves.push([-1, i]);
+    } else {
+      const adj = ruleEl.value === 'adjacent';
+      for (let f = 0; f < 9; f++) {
+        if (b[f] !== p) continue;
+        const targets = adj ? NEIGH[f] : [0,1,2,3,4,5,6,7,8];
+        for (const t of targets) if (!b[t]) moves.push([f, t]);
+      }
+    }
+    return moves;
+  }
+
+  function apply(b, m, p) {
+    const nb = b.slice();
+    if (m[0] >= 0) nb[m[0]] = null;
+    nb[m[1]] = p;
+    return nb;
+  }
+
+  // ---- AI: negamax with alpha-beta ----
+  function negamax(b, p, depth, alpha, beta, ply) {
+    const w = winnerLine(b);
+    if (w) return b[w[0]] === p ? 1000 - ply : -1000 + ply;
+    if (depth === 0) return heuristic(b, p);
+    const moves = legalMoves(b, p);
+    if (!moves.length) return -500; // stuck = loses
+    let best = -Infinity;
+    for (const m of moves) {
+      const v = -negamax(apply(b, m, p), other(p), depth - 1, -beta, -alpha, ply + 1);
+      if (v > best) best = v;
+      if (v > alpha) alpha = v;
+      if (alpha >= beta) break;
+    }
+    return best;
+  }
+
+  function heuristic(b, p) {
+    let s = 0;
+    const o = other(p);
+    for (const l of LINES) {
+      const mine = l.filter(i => b[i] === p).length;
+      const theirs = l.filter(i => b[i] === o).length;
+      if (mine === 2 && theirs === 0) s += 10;
+      if (theirs === 2 && mine === 0) s -= 10;
+    }
+    if (b[4] === p) s += 3; else if (b[4] === o) s -= 3;
+    return s;
+  }
+
+  function chooseAIMove() {
+    const moves = legalMoves(board, AI);
+    const level = diffEl.value;
+    if (level === 'easy' && Math.random() < 0.6) {
+      return moves[Math.floor(Math.random() * moves.length)];
+    }
+    const depth = level === 'hard' ? 9 : 3;
+    let best = -Infinity, bestMoves = [];
+    for (const m of moves) {
+      const nb = apply(board, m, AI);
+      let v = -negamax(nb, HUMAN, depth - 1, -Infinity, Infinity, 1);
+      // Avoid repeating positions when not winning, to keep the game lively
+      if (repeatCount(key(nb, HUMAN)) >= 2 && v <= 0) v -= 50;
+      if (v > best) { best = v; bestMoves = [m]; }
+      else if (v === best) bestMoves.push(m);
+    }
+    return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+  }
+
+  // ---- Game flow ----
+  const key = (b, p) => b.map(v => v || '.').join('') + p;
+  function repeatCount(k) { return history.filter(h => h === k).length; }
+
+  function newGame() {
+    board = Array(9).fill(null);
+    turn = starterEl.value === 'human' ? HUMAN : AI;
+    selected = null; gameOver = false; history = []; lastMove = null; thinking = false;
+    render();
+    if (turn === AI) aiTurn();
+  }
+
+  function makeMove(m, p) {
+    board = apply(board, m, p);
+    lastMove = m;
+    selected = null;
+    const w = winnerLine(board);
+    if (w) {
+      gameOver = true;
+      score[p]++;
+      render(w);
+      setStatus(p === HUMAN ? '🎉 You win!' : '🤖 Computer wins!');
+      return;
+    }
+    turn = other(p);
+    const k = key(board, turn);
+    history.push(k);
+    if (repeatCount(k) >= 3) {
+      gameOver = true; score.D++;
+      render();
+      setStatus('🤝 Draw — position repeated 3 times');
+      return;
+    }
+    if (!legalMoves(board, turn).length) {
+      gameOver = true; score[p]++;
+      render();
+      setStatus(turn === HUMAN ? 'You have no moves — computer wins!' : 'Computer is stuck — you win!');
+      return;
+    }
+    render();
+    if (turn === AI) aiTurn();
+  }
+
+  function aiTurn() {
+    thinking = true;
+    setStatus('🤖 Computer is thinking…');
+    setTimeout(() => {
+      const m = chooseAIMove();
+      thinking = false;
+      makeMove(m, AI);
+    }, 450);
+  }
+
+  function onCellClick(i) {
+    if (gameOver || thinking || turn !== HUMAN) return;
+    if (placing(board, HUMAN)) {
+      if (!board[i]) makeMove([-1, i], HUMAN);
+      return;
+    }
+    if (board[i] === HUMAN) {
+      selected = selected === i ? null : i;
+      render();
+      return;
+    }
+    if (selected !== null && !board[i]) {
+      const ok = legalMoves(board, HUMAN).some(m => m[0] === selected && m[1] === i);
+      if (ok) makeMove([selected, i], HUMAN);
+    }
+  }
+
+  function setStatus(t) { statusEl.textContent = t; }
+
+  function render(winLine) {
+    const humanMoves = (!gameOver && turn === HUMAN) ? legalMoves(board, HUMAN) : [];
+    const movingPhase = !placing(board, HUMAN);
+    for (let i = 0; i < 9; i++) {
+      const c = cells[i];
+      c.className = 'cell';
+      c.innerHTML = board[i] === 'X' ? SVG_X : board[i] === 'O' ? SVG_O : '';
+      if (winLine && winLine.includes(i)) c.classList.add('win');
+      if (lastMove && lastMove[1] === i) c.classList.add('last');
+      if (turn === HUMAN && !gameOver && movingPhase) {
+        if (selected === i) c.classList.add('selected');
+        else if (selected === null && board[i] === HUMAN && humanMoves.some(m => m[0] === i)) c.classList.add('movable');
+        if (selected !== null && humanMoves.some(m => m[0] === selected && m[1] === i)) c.classList.add('target');
+      }
+    }
+    document.getElementById('sX').textContent = score.X;
+    document.getElementById('sO').textContent = score.O;
+    document.getElementById('sD').textContent = score.D;
+    if (!gameOver && turn === HUMAN) {
+      if (!movingPhase) setStatus(`Your turn — place a piece (${3 - count(board, HUMAN)} left)`);
+      else if (selected === null) setStatus('Your turn — tap one of your X pieces to move');
+      else setStatus('Now tap an empty cell to move it there');
+    }
+  }
+
+  document.getElementById('newGame').addEventListener('click', newGame);
+  ruleEl.addEventListener('change', newGame);
+  starterEl.addEventListener('change', newGame);
+  newGame();
+})();
+</script>
+</body>
+</html>
