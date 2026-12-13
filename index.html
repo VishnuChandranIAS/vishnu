@@ -262,6 +262,32 @@ button{font:inherit;}
   .note-card{flex-basis:88vw;height:500px;}
   .note-card h3{font-size:2.15rem;}
 }
+
+/* The reading companion: original, self-contained SVG caricature. */
+.babu-companion{
+  --babu-size:132px;
+  --eye-x:-3px; --eye-y:0px; --head-y:0px; --head-angle:-3deg;
+  position:fixed; z-index:46; right:clamp(8px,1.15vw,24px); top:76px;
+  width:var(--babu-size); aspect-ratio:1; pointer-events:none;
+  opacity:0; visibility:hidden; transform:translateY(-8px);
+  transition:opacity .45s ease, transform .45s ease, top .35s ease;
+  filter:drop-shadow(0 5px 9px rgba(16,42,58,.13));
+}
+.babu-companion.ready{opacity:1;visibility:visible;transform:translateY(0);}
+.babu-companion.at-hero{top:142px;}
+.babu-companion[data-gaze="down"]{--eye-x:-3px;--eye-y:4.6px;--head-y:2px;--head-angle:-1deg;}
+.babu-companion[data-gaze="up"]{--eye-x:-3px;--eye-y:-4.6px;--head-y:-2.4px;--head-angle:-7deg;}
+.babu-companion[data-gaze="rest"]{--eye-x:-3px;--eye-y:0px;--head-y:0px;--head-angle:-3deg;}
+.babu-companion svg{display:block;width:100%;height:100%;overflow:visible;}
+.babu-head{transform-box:view-box;transform-origin:90px 109px;transform:translateY(var(--head-y)) rotate(var(--head-angle));transition:transform .34s cubic-bezier(.2,.8,.2,1);}
+.babu-pupils{transform:translate(var(--eye-x),var(--eye-y));transition:transform .23s cubic-bezier(.2,.8,.2,1);}
+.babu-lid{transform-box:fill-box;transform-origin:center;transform:scaleY(0);animation:babu-blink 6.8s infinite;}
+@keyframes babu-blink{0%,43%,46%,83%,86%,100%{transform:scaleY(0)}44%,45%,84%,85%{transform:scaleY(1)}}
+@media(max-width:1280px){.babu-companion{--babu-size:104px;right:8px;}}
+@media(max-width:720px){.babu-companion,.babu-companion.at-hero{--babu-size:56px;right:63px;top:5px;z-index:51;}}
+@media(prefers-reduced-motion:reduce){.babu-companion,.babu-head,.babu-pupils{transition:none;}.babu-lid{animation:none;}}
+@media print{.babu-companion{display:none!important;}}
+
 </style>
 </head>
 <body>
@@ -1401,5 +1427,112 @@ function frame(now){
 setHeroTheme(0);
 requestAnimationFrame(frame);
 </script>
+
+<!-- Persistent scroll-reactive administrator caricature. No external images. -->
+<div class="babu-companion at-hero" id="babuCompanion" data-gaze="rest" aria-hidden="true">
+  <svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <clipPath id="babu-medallion"><circle cx="90" cy="90" r="84"/></clipPath>
+      <clipPath id="babu-eye-l"><ellipse cx="67" cy="77" rx="14" ry="11"/></clipPath>
+      <clipPath id="babu-eye-r"><ellipse cx="113" cy="77" rx="14" ry="11"/></clipPath>
+      <linearGradient id="babu-paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#e9ddc4"/></linearGradient>
+      <linearGradient id="babu-skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e7b27d"/><stop offset="1" stop-color="#c38a59"/></linearGradient>
+    </defs>
+    <circle cx="90" cy="90" r="87" fill="#fffdf8" stroke="#102a3a" stroke-opacity=".16" stroke-width="1.2"/>
+    <g clip-path="url(#babu-medallion)">
+      <circle cx="90" cy="90" r="84" fill="url(#babu-paper)"/>
+      <!-- subdued architectural / paper background -->
+      <g fill="none" stroke="#a89473" stroke-width="1" opacity=".23">
+        <path d="M10 49H170M10 52H170M16 120H164M27 28V137M153 28V137"/>
+        <path d="M17 35L90 9L163 35"/>
+      </g>
+      <!-- white cotton shirt and khadi waistcoat -->
+      <path d="M22 178Q24 137 46 126L72 114H108L134 126Q156 139 160 178Z" fill="#fffdf6" stroke="#263c40" stroke-width="2.1" stroke-linejoin="round"/>
+      <path d="M41 130L72 114L90 136L108 114L139 130L135 178H45Z" fill="#a19b78" stroke="#263c40" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M72 113L90 133L108 113L109 127L101 142L90 136L79 142L71 127Z" fill="#fff9ec" stroke="#263c40" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M90 136V176" fill="none" stroke="#5b5a45" stroke-width="1.5"/>
+      <circle cx="94" cy="148" r="1.9" fill="#514b39"/><circle cx="94" cy="159" r="1.9" fill="#514b39"/>
+      <path d="M109 143H128V158H109Z" fill="#97916d" stroke="#575742" stroke-width="1.4"/>
+      <path d="M120 143V129Q123 126 125 129V143" fill="#254757" stroke="#263c40" stroke-width="1.2"/><path d="M126 134V142" stroke="#d3b46f" stroke-width="1.7" stroke-linecap="round"/>
+      <!-- neck -->
+      <path d="M77 102H103L105 118Q90 129 75 118Z" fill="#c58d5d" stroke="#263c40" stroke-width="1.7"/>
+      <g class="babu-head">
+        <!-- ears and head -->
+        <path d="M45 72Q33 64 35 81Q36 92 48 93M135 72Q147 64 145 81Q144 92 132 93" fill="#d49a67" stroke="#263c40" stroke-width="2.1" stroke-linejoin="round"/>
+        <path d="M43 78L40 76M137 78L140 76" stroke="#a36c47" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M45 48Q49 26 89 24Q130 24 135 48L135 85Q132 108 111 119Q90 130 69 119Q48 108 45 85Z" fill="url(#babu-skin)" stroke="#263c40" stroke-width="2.2"/>
+        <!-- side-parted hair -->
+        <path d="M44 69L40 52Q36 34 52 25Q65 13 91 18Q120 14 133 30Q142 42 137 67L130 65L127 48Q111 48 96 37Q78 49 52 48L50 68Z" fill="#26363a" stroke="#26363a" stroke-width="2.3" stroke-linejoin="round"/>
+        <path d="M94 23Q79 32 55 35M99 23Q113 32 129 37M60 25Q69 22 83 22" fill="none" stroke="#65706b" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>
+        <path d="M43 56L48 68M135 55L131 67" stroke="#737a70" stroke-width="3" stroke-linecap="round"/>
+        <!-- brows -->
+        <path d="M55 62Q67 56 78 61M102 61Q113 56 125 62" stroke="#3d3730" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <!-- eye whites with independently animated gaze -->
+        <ellipse cx="67" cy="77" rx="14" ry="11" fill="#fffdf5"/>
+        <ellipse cx="113" cy="77" rx="14" ry="11" fill="#fffdf5"/>
+        <g clip-path="url(#babu-eye-l)"><g class="babu-pupils"><circle cx="67" cy="77" r="6.1" fill="#553d2a"/><circle cx="67" cy="77" r="3.8" fill="#15272d"/><circle cx="65.4" cy="75.1" r="1.5" fill="#fff"/></g><ellipse class="babu-lid" cx="67" cy="77" rx="15" ry="12" fill="#d49a67"/></g>
+        <g clip-path="url(#babu-eye-r)"><g class="babu-pupils"><circle cx="113" cy="77" r="6.1" fill="#553d2a"/><circle cx="113" cy="77" r="3.8" fill="#15272d"/><circle cx="111.4" cy="75.1" r="1.5" fill="#fff"/></g><ellipse class="babu-lid" cx="113" cy="77" rx="15" ry="12" fill="#d49a67"/></g>
+        <!-- round spectacles -->
+        <g fill="none" stroke="#223b42" stroke-width="3.3" stroke-linecap="round">
+          <rect x="47" y="63" width="40" height="31" rx="13"/>
+          <rect x="93" y="63" width="40" height="31" rx="13"/>
+          <path d="M87 75Q90 72 93 75M47 74L40 70M133 74L140 70"/>
+        </g>
+        <path d="M53 68L62 66M100 68L109 66" stroke="#fff" stroke-opacity=".7" stroke-width="1.7" stroke-linecap="round"/>
+        <!-- thoughtful nose, moustache and expression -->
+        <path d="M90 74L85 90Q90 94 95 90" fill="none" stroke="#925c3f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M90 96Q79 89 68 103Q78 107 90 101Q102 107 112 103Q101 89 90 96Z" fill="#343b37"/>
+        <path d="M80 111Q90 115 100 111" fill="none" stroke="#764d35" stroke-width="1.7" stroke-linecap="round"/>
+        <path d="M83 118Q90 120 97 118" fill="none" stroke="#b77b50" stroke-width="1.3" stroke-linecap="round"/>
+      </g>
+      <!-- a little government-style file, held at the desk -->
+      <g transform="rotate(-9 78 165)">
+        <path d="M16 151H58L64 144H98V179H16Z" fill="#c79c64" stroke="#6f674e" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M24 150L28 142L88 150L86 171Z" fill="#fffdf2" stroke="#8e8269" stroke-width="1.2"/>
+        <path d="M18 155H99L94 180H15Z" fill="#e5c28b" stroke="#6f674e" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M32 161H76M32 166H66" stroke="#9c7c50" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="87" cy="162" r="3" fill="#9e4937"/>
+      </g>
+    </g>
+    <circle cx="90" cy="90" r="84" fill="none" stroke="#fffdf7" stroke-width="1.4"/>
+  </svg>
+</div>
+
+<script>
+/* Reading companion follows scroll direction, without intercepting page input. */
+(function(){
+  const babu=document.getElementById('babuCompanion');
+  if(!babu) return;
+  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let anchor=Math.max(0,window.scrollY), ticking=false;
+  function update(){
+    const y=Math.max(0,window.scrollY);
+    const delta=y-anchor;
+    if(y<3){babu.dataset.gaze='rest';anchor=y;}
+    else if(delta>=2){babu.dataset.gaze='down';anchor=y;}
+    else if(delta<=-2){babu.dataset.gaze='up';anchor=y;}
+    babu.classList.toggle('at-hero',y<90);
+    ticking=false;
+  }
+  function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(update);}}
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll,{passive:true});
+  update();
+  // The existing homepage has a short opening animation. Reveal after it.
+  if(motion.matches) babu.classList.add('ready');
+  else {
+    const loader=document.getElementById('loader');
+    if(!loader) babu.classList.add('ready');
+    else {
+      const obs=new MutationObserver(function(){
+        if(!document.getElementById('loader')){babu.classList.add('ready');obs.disconnect();}
+      });
+      obs.observe(document.body,{childList:true});
+      setTimeout(function(){babu.classList.add('ready');obs.disconnect();},4200);
+    }
+  }
+})();
+</script>
+
 </body>
 </html>
