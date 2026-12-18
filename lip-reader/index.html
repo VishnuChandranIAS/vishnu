@@ -9,7 +9,207 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff6f4, #150a0d);
+  --ink: light-dark(#2a0b12, #fbecef);
+  --muted: light-dark(#7b5560, #c6a0aa);
+  --card: light-dark(#ffffff, #211218);
+  --line: light-dark(#f0d4da, #3b2029);
+  --soft: light-dark(#fde6eb, #3a1620);
+  --band: light-dark(#a3182f, #55101e);
+  --red: light-dark(#c42340, #ff6d86);
+  --red-ink: #ffffff;
+  --stage: #0d0809;
+  --focus: light-dark(#1d5fd6, #8fb6ff);
+}
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.55 "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  overflow-x: clip;
+}
+h1, h2, h3 { line-height: 1.1; margin: 0; }
+h3 { font-size: 17px; margin: 20px 0 8px; }
+p { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+.small { font-size: 14px; }
+.muted { color: var(--muted); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Header band */
+.band { background: var(--band); color: #fff; }
+.head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: center; padding-block: 18px; }
+.logo { width: 64px; color: #ffd0d8; }
+.titles h1 { font-size: clamp(32px, 4vw, 44px); line-height: 1.05; }
+.titles p { margin-top: 6px; max-width: 68ch; color: #ffe3e8; }
+.status { font-size: 14px; background: rgba(0, 0, 0, .22); padding: 8px 12px; border-radius: 999px; white-space: nowrap; }
+.status.err { background: #fff; color: #a3182f; white-space: normal; }
+@media (max-width: 760px) {
+  .head { grid-template-columns: auto minmax(0, 1fr); }
+  .logo { width: 48px; }
+  .status { grid-column: 1 / -1; justify-self: start; white-space: normal; }
+}
+
+/* Layout */
+.grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; padding-block: 20px 28px; align-items: start; }
+@media (max-width: 980px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.left { display: grid; gap: 14px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+.card-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.card-head h2 { font-size: 20px; }
+.actions, .row, .prow, .packs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.row { margin-top: 14px; }
+
+/* Buttons */
+.btn {
+  min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); cursor: pointer; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; touch-action: manipulation;
+}
+.btn:hover { border-color: var(--red); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.primary { background: var(--red); border-color: var(--red); color: var(--red-ink); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; }
+.btn.light { color: #fff; border-color: rgba(255, 255, 255, .45); }
+.btn.big { font-size: 18px; padding: 12px 28px; min-height: 52px; }
+.btn.sm { min-height: 40px; padding: 6px 12px; font-size: 15px; }
+.btn.danger { color: var(--red); }
+.btn.armed { background: var(--red); color: #fff; border-color: var(--red); }
+.btn.file { position: relative; overflow: hidden; }
+.btn.file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.btn.holding { filter: brightness(.85); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .6); }
+
+/* Camera stage */
+.stage {
+  position: relative; aspect-ratio: 4 / 3; background: var(--stage); border-radius: 18px; overflow: hidden;
+  box-shadow: 0 0 0 0 var(--red); transition: box-shadow .15s;
+}
+.stage.talking { box-shadow: 0 0 0 5px var(--red); }
+.stage video, .stage #overlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.stage.mirror video, .stage.mirror #overlay, .stage.mirror .mouthcam { transform: scaleX(-1); }
+.mouthcam {
+  position: absolute; top: 12px; right: 12px; width: min(30%, 220px); aspect-ratio: 12 / 7; height: auto;
+  border-radius: 10px; border: 2px solid rgba(255, 255, 255, .7); background: #000;
+}
+.hud { position: absolute; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.chip { background: rgba(0, 0, 0, .62); color: #fff; font-size: 14px; padding: 4px 10px; border-radius: 999px; }
+.chip.on { background: var(--red); }
+.intro {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; padding: 24px; text-align: center; color: #fbe9ed;
+  background: radial-gradient(circle at 50% 38%, #3a0d18 0, var(--stage) 70%);
+}
+.intro .hero { width: min(62%, 380px); }
+.intro h2 { font-size: clamp(24px, 3.4vw, 36px); color: #fff; }
+.intro p { max-width: 44ch; }
+.note { min-height: 1.5em; color: #ffc2cd; font-size: 15px; }
+.caption {
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); max-width: 92%;
+  background: rgba(0, 0, 0, .74); color: #fff; padding: 8px 18px; border-radius: 10px; text-align: center;
+  font-size: clamp(22px, 3.4vw, 36px); font-weight: 700; line-height: 1.2; opacity: 0; transition: opacity .25s;
+  pointer-events: none;
+}
+.caption.show { opacity: 1; }
+.caption small { display: block; font-size: 15px; font-weight: 400; color: #ffc9d3; }
+.stage.training .hud, .stage.training .mouthcam { display: none; }
+.prompt {
+  position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: min(92%, 520px);
+  background: rgba(20, 4, 9, .86); color: #fff; border: 2px solid var(--red); border-radius: 14px; padding: 12px 16px;
+  display: grid; justify-items: center; gap: 4px; text-align: center;
+}
+.prompt strong { font-size: clamp(28px, 4.4vw, 46px); line-height: 1.1; }
+.prompt.got strong { color: #8ff0b0; }
+.prompt .prow { margin-top: 6px; justify-content: center; }
+@media (max-width: 600px) {
+  .prompt { top: 8px; padding: 6px 10px; gap: 0; background: rgba(20, 4, 9, .78); }
+  .prompt > .small:first-child { display: none; }
+  .prompt strong { font-size: 26px; }
+  .prompt .prow { margin-top: 4px; gap: 6px; }
+  .prompt .btn { min-height: 40px; padding: 4px 12px; font-size: 14px; }
+}
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.badge { font-size: 14px; padding: 6px 12px; border-radius: 999px; background: var(--soft); color: var(--ink); font-weight: 700; }
+.badge.trained { background: var(--red); color: #fff; }
+
+/* Transcript */
+.transcript { font-size: clamp(22px, 2.6vw, 28px); line-height: 1.45; margin-top: 12px; min-height: 2.9em; }
+.transcript .empty { font-size: 17px; color: var(--muted); }
+.transcript { max-height: 12.5em; overflow-y: auto; }
+.sent { display: block; padding: 2px 0; }
+.sent + .sent { border-top: 1px dashed var(--line); }
+.w { cursor: pointer; border-radius: 8px; padding: 0 4px; border: 0; background: none; font: inherit; color: inherit; text-align: start; }
+.w:hover { background: var(--soft); }
+.w.sel { background: var(--soft); box-shadow: inset 0 -3px 0 var(--red); }
+.w.unsure { color: var(--muted); font-style: italic; }
+.w .tagx { font-size: 14px; font-weight: 700; color: var(--red); margin-left: 4px; vertical-align: middle; font-style: normal; }
+.alts { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.alts .lbl { font-size: 15px; color: var(--muted); margin-right: 4px; }
+.alts select, .alts input { min-height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); padding: 6px 10px; font-size: 16px; }
+.alts form { display: flex; gap: 6px; flex-wrap: wrap; }
+.conf { font-weight: 400; color: var(--muted); font-size: 13px; }
+
+/* Panel */
+.panel { position: sticky; top: 12px; }
+@media (max-width: 980px) { .panel { position: static; } }
+.tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--line); margin: -4px -4px 14px; padding: 0 4px; }
+.tabs button {
+  flex: none; min-height: 44px; padding: 8px 12px; border: 0; background: none; cursor: pointer; font-weight: 700;
+  color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -1px;
+}
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--red); }
+.trainbox { background: var(--soft); border-radius: 12px; padding: 14px; display: grid; gap: 10px; justify-items: start; }
+.trainbox p:first-child { font-size: 17px; }
+.addrow { display: flex; gap: 8px; margin-top: 14px; }
+.addrow input { flex: 1; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); padding: 8px 12px; font-size: 16px; }
+.packs { margin-top: 10px; }
+.plist { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; max-height: 520px; overflow-y: auto; }
+.plist li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 8px; align-items: center;
+  padding: 6px 6px 6px 12px; border: 1px solid var(--line); border-radius: 12px;
+}
+.plist li.now { border-color: var(--red); background: var(--soft); }
+.ptext { font-weight: 700; overflow-wrap: anywhere; }
+.dots { display: flex; gap: 3px; align-items: center; font-size: 13px; color: var(--muted); }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); display: inline-block; }
+.dots i.f { background: var(--red); }
+.plist .btn { min-height: 40px; padding: 6px 10px; font-size: 15px; }
+.plist .x { width: 40px; padding: 0; font-size: 20px; line-height: 1; }
+.plist .x.armed { width: auto; padding: 6px 10px; font-size: 15px; }
+.field { display: grid; gap: 6px; margin-bottom: 14px; }
+.field label { font-weight: 700; display: flex; justify-content: space-between; gap: 8px; }
+.field output { font-weight: 400; color: var(--muted); }
+.field select, .field input[type=number] { min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); padding: 8px 10px; font-size: 16px; }
+.field input[type=range] { width: 100%; accent-color: var(--red); min-height: 32px; }
+.check { display: flex; gap: 10px; align-items: center; min-height: 40px; }
+.check input { width: 20px; height: 20px; accent-color: var(--red); flex: none; }
+.timeline { width: 100%; height: 150px; display: block; background: var(--soft); border-radius: 10px; }
+.visstrip { display: flex; flex-wrap: wrap; gap: 6px; min-height: 36px; }
+.vchip { padding: 4px 10px; border-radius: 8px; background: var(--soft); font-weight: 700; font-size: 14px; }
+.vchip:last-child { background: var(--red); color: #fff; }
+.bars { display: grid; gap: 6px; }
+.brow { display: grid; grid-template-columns: 96px minmax(0, 1fr) 44px; gap: 8px; align-items: center; font-size: 15px; }
+.brow .track { height: 12px; background: var(--soft); border-radius: 6px; overflow: hidden; }
+.brow .fill { height: 100%; background: var(--red); width: 0; border-radius: 6px; }
+.brow.top { font-weight: 700; }
+.brow span:last-child { text-align: end; color: var(--muted); }
+.steps { padding-left: 22px; margin: 0; display: grid; gap: 8px; }
+#p-help p, #p-help ul { margin: 0 0 8px; }
+#p-help ul { padding-left: 22px; }
+
+.foot { border-top: 1px solid var(--line); padding: 18px 0 28px; color: var(--muted); font-size: 14px; }
+.toast {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); max-width: min(92vw, 520px);
+  background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; z-index: 10; font-size: 15px;
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
 </head>
 <body>
 
@@ -56,7 +256,7 @@
           </g>
         </svg>
         <h2>Watch the lips, read the words</h2>
-        <p>Point the camera at the face of the person speaking, in good light. Their words appear below as text.</p>
+        <p>Point the camera at the face of the person speaking, in good light. Their sentences appear below as text.</p>
         <button id="startBtn" class="btn primary big" type="button">Start camera</button>
         <p id="introNote" class="note" role="alert"></p>
       </div>
@@ -99,7 +299,7 @@
 
   <aside class="panel card">
     <div class="tabs" role="tablist" aria-label="Panels">
-      <button role="tab" id="t-phrases" aria-controls="p-phrases" aria-selected="true" type="button">Phrases</button>
+      <button role="tab" id="t-phrases" aria-controls="p-phrases" aria-selected="true" type="button">Words</button>
       <button role="tab" id="t-signals" aria-controls="p-signals" aria-selected="false" type="button">Live signals</button>
       <button role="tab" id="t-settings" aria-controls="p-settings" aria-selected="false" type="button">Settings</button>
       <button role="tab" id="t-help" aria-controls="p-help" aria-selected="false" type="button">How it works</button>
@@ -113,12 +313,13 @@
       </div>
       <form id="addForm" class="addrow">
         <label class="sr" for="newPhrase">New word or phrase</label>
-        <input id="newPhrase" name="newPhrase" placeholder="Add a word or phrase, in any language" maxlength="60" autocomplete="off">
+        <input id="newPhrase" name="newPhrase" placeholder="Add a word, in any language" maxlength="60" autocomplete="off">
         <button class="btn" type="submit">Add</button>
       </form>
       <div class="packs">
         <span class="small muted">Add a set:</span>
-        <button class="btn ghost sm" data-pack="everyday" type="button">Everyday</button>
+        <button class="btn ghost sm" data-pack="words" type="button">Core words</button>
+        <button class="btn ghost sm" data-pack="everyday" type="button">Everyday phrases</button>
         <button class="btn ghost sm" data-pack="care" type="button">Care and needs</button>
         <button class="btn ghost sm" data-pack="numbers" type="button">Numbers</button>
       </div>
@@ -147,19 +348,26 @@
         </select>
       </div>
       <div class="field">
+        <label for="sRead">Reading</label>
+        <select id="sRead">
+          <option value="sentence">Sentences: any order of recorded words</option>
+          <option value="phrase">Phrases: one recorded phrase at a time</option>
+        </select>
+      </div>
+      <div class="field">
         <label for="sSens">Sensitivity to lip movement <output id="oSens"></output></label>
         <input type="range" id="sSens" min="1" max="10" step="1">
       </div>
       <div class="field">
-        <label for="sPause">Pause that ends a phrase <output id="oPause"></output></label>
+        <label for="sPause">Pause that ends a sentence <output id="oPause"></output></label>
         <input type="range" id="sPause" min="300" max="1500" step="50">
       </div>
       <div class="field">
-        <label for="sPer">Recordings per phrase in guided training</label>
+        <label for="sPer">Recordings per word in guided training</label>
         <input type="number" id="sPer" min="1" max="10" step="1" inputmode="numeric">
       </div>
       <label class="check"><input type="checkbox" id="sLearn"> Learn from my corrections</label>
-      <label class="check"><input type="checkbox" id="sSpeak"> Speak each phrase aloud as it is read</label>
+      <label class="check"><input type="checkbox" id="sSpeak"> Speak each sentence aloud as it is read</label>
       <label class="check"><input type="checkbox" id="sHide"> Hide guesses the reader is unsure about</label>
       <label class="check"><input type="checkbox" id="sOutline"> Draw the lip outline on the video</label>
       <label class="check"><input type="checkbox" id="sMouth"> Show the zoomed mouth view</label>
@@ -177,21 +385,22 @@
     <div id="p-help" role="tabpanel" aria-labelledby="t-help" hidden>
       <ol class="steps">
         <li><b>Start the camera</b> and keep a relaxed, closed mouth for a moment while it calibrates.</li>
-        <li><b>Train it on your phrases.</b> Press <i>Start guided training</i> and silently mouth each phrase shown on the video. Three recordings per phrase is a good start; more gives better accuracy.</li>
-        <li><b>Talk silently.</b> Each phrase is read when the lips pause, and shown as text with the facial expression it was said with.</li>
-        <li><b>Correct mistakes</b> by tapping the right phrase under the transcript. The reader learns from every correction.</li>
+        <li><b>Record the words</b> you want to use. Press <i>Start guided training</i> and silently mouth each word shown on the video, then pause. Three recordings per word is a good start; more gives better accuracy.</li>
+        <li><b>Mouth whole sentences</b> made of those words, in any order, then pause. The sentence appears below, with the facial expression it was said with.</li>
+        <li><b>Correct mistakes</b> by tapping a word and choosing the right one. The reader learns from every correction, so accuracy improves as you use it.</li>
       </ol>
+      <h3>How it reads sentences</h3>
+      <p>Each recording is the lip movement of one word. When the lips move and then pause, the reader searches for the sequence of recorded words that best explains the whole movement, stretching or squeezing each word in time and allowing short pauses between words. This connected-word matching is a classic speech-recognition technique.</p>
       <h3>What it looks at</h3>
-      <p>A face-tracking model finds 478 points on the face 30 times a second. From the points around the mouth the reader measures lip opening, width, rounding, pressing and the tuck of the lower lip under the teeth, along with 52 muscle-movement scores. It shows the current mouth shape (for example <i>M · B · P</i> when the lips press together, <i>OO · W</i> when they round) and the facial expression from brows, eyes, cheeks and mouth corners.</p>
-      <h3>How it reads phrases</h3>
-      <p>When the lips start and stop moving, the whole movement is compared with your recordings using dynamic time warping, which lines up two movements even when one was said faster. The closest phrase wins, with alternatives offered underneath. Before anything is recorded it makes a rough guess by matching the sequence of mouth shapes to the spelling of each phrase.</p>
+      <p>A face-tracking model finds 478 points on the face 30 times a second. From the points around the mouth the reader measures lip opening, width, rounding, pressing and the tuck of the lower lip under the teeth, along with 52 muscle-movement scores. It also shows the current mouth shape (for example <i>M · B · P</i> when the lips press together) and the facial expression from brows, eyes, cheeks and mouth corners.</p>
       <h3>What to expect</h3>
-      <p>Lip reading is hard even for trained people: many sounds look the same on the lips (<i>pat</i>, <i>bat</i> and <i>mat</i>). This reader works best with a short list of phrases, recorded by the same person, in similar light and camera position. Because you record the phrases yourself, it works in any language, including Tamil or Hindi. It does not transcribe free, unlimited speech.</p>
+      <p>Only words you have recorded can appear: no lip reader, human or computer, can reliably read every sentence from the lips alone, because many sounds look the same (<i>pat</i>, <i>bat</i> and <i>mat</i>). Accuracy is best with the same person, light and camera position as in the recordings, and drops as the vocabulary grows. Because you record the words yourself, it works in any language, including Tamil or Hindi.</p>
       <h3>Tips</h3>
       <ul>
         <li>Face the camera, with light on the face and the mouth unobstructed.</li>
-        <li>Mouth words clearly, at a natural pace, and pause briefly between phrases.</li>
-        <li>If phrases get cut in two, raise the pause length in Settings; if nothing is detected, raise the sensitivity.</li>
+        <li>Mouth clearly at a natural pace. A tiny gap between words helps.</li>
+        <li>If sentences get cut in two, raise the pause length in Settings; if nothing is detected, raise the sensitivity.</li>
+        <li>Words that look alike on the lips get confused; record them more times, or choose different words.</li>
         <li>Export your recordings to keep them or move them to another browser.</li>
       </ul>
     </div>
@@ -206,7 +415,1598 @@
 
 <div id="toast" class="toast" role="status" hidden></div>
 
-<script src="core.js"></script>
-<script src="app.js"></script>
+<script>
+/*
+ * Lip reader – core logic (no DOM).
+ *
+ * Turns MediaPipe face landmarks + blendshapes into:
+ *   - a per-frame lip feature vector,
+ *   - a mouth-shape class (viseme),
+ *   - facial-expression scores,
+ *   - utterances (start/end of silent speech, found from lip motion),
+ * and recognises utterances against the user's own recorded phrases
+ * (dynamic time warping), or makes a rough guess from mouth-shape
+ * sequences when nothing has been recorded yet.
+ *
+ * Loaded by index.html as window.LipCore; also require()-able from Node.
+ */
+(function (root) {
+  'use strict';
+
+  // ---- MediaPipe face-mesh landmark indices ----
+  const OUTER = [61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291, 375, 321, 405, 314, 17, 84, 181, 91, 146];
+  const INNER = [78, 191, 80, 81, 82, 13, 312, 311, 310, 415, 308, 324, 318, 402, 317, 14, 87, 178, 88, 95];
+
+  // ---- Feature layout ----
+  const GEO = ['open', 'width', 'outerH', 'area', 'upperLip', 'lowerLip'];
+  const BS = ['jawOpen', 'mouthClose', 'mouthFunnel', 'mouthPucker', 'mouthRollLower', 'mouthRollUpper',
+    'mouthShrugLower', 'mouthShrugUpper', 'mouthPress', 'mouthStretch', 'mouthSmile', 'mouthLowerDown', 'mouthUpperUp'];
+  const EX = ['smile', 'cheek', 'browInnerUp', 'browOuterUp', 'eyeWide', 'frown', 'browDown', 'sneer', 'upperUp', 'press'];
+  const FEATS = GEO.concat(BS);
+  const D = FEATS.length;
+  // Typical spread of each feature while talking; a prior for normalisation.
+  const DEFAULT_STD = [0.07, 0.04, 0.06, 0.03, 0.02, 0.02,
+    0.12, 0.08, 0.10, 0.12, 0.10, 0.08, 0.08, 0.08, 0.08, 0.06, 0.08, 0.08, 0.06];
+  // Features (index, weight) that measure lip movement for speech detection.
+  const MOTION_W = [[0, 3], [1, 2], [2, 1], [6, 1], [7, 0.5], [8, 1], [9, 1], [10, 0.7], [15, 0.7]];
+
+  const RL = 30;        // every utterance is resampled to this many frames
+  const BAND = 7;       // DTW warping window
+  const DELTA_W = 1.0;  // weight of velocity features
+
+  const clamp01 = x => (x < 0 ? 0 : x > 1 ? 1 : x);
+
+  // ---------------------------------------------------------------------------
+  // Measurement from one MediaPipe result
+  // ---------------------------------------------------------------------------
+  function measure(lm, bsMap, w, h) {
+    const P = i => { const p = lm[i]; return [p.x * w, p.y * h, p.z * w]; };
+    const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const iod = dist(P(33), P(263)) || 1;
+    let a = 0;
+    for (let i = 0; i < INNER.length; i++) {
+      const p = lm[INNER[i]], q = lm[INNER[(i + 1) % INNER.length]];
+      a += p.x * w * (q.y * h) - q.x * w * (p.y * h);
+    }
+    const one = k => bsMap[k] || 0;
+    const pair = k => ((bsMap[k + 'Left'] || 0) + (bsMap[k + 'Right'] || 0)) / 2;
+    const nose = P(1);
+    return {
+      geo: {
+        open: dist(P(13), P(14)) / iod,
+        width: dist(P(61), P(291)) / iod,
+        outerH: dist(P(0), P(17)) / iod,
+        area: Math.abs(a) / 2 / (iod * iod),
+        upperLip: dist(P(0), P(13)) / iod,
+        lowerLip: dist(P(14), P(17)) / iod,
+      },
+      bs: {
+        jawOpen: one('jawOpen'), mouthClose: one('mouthClose'), mouthFunnel: one('mouthFunnel'),
+        mouthPucker: one('mouthPucker'), mouthRollLower: one('mouthRollLower'), mouthRollUpper: one('mouthRollUpper'),
+        mouthShrugLower: one('mouthShrugLower'), mouthShrugUpper: one('mouthShrugUpper'),
+        mouthPress: pair('mouthPress'), mouthStretch: pair('mouthStretch'), mouthSmile: pair('mouthSmile'),
+        mouthLowerDown: pair('mouthLowerDown'), mouthUpperUp: pair('mouthUpperUp'),
+      },
+      ex: {
+        smile: pair('mouthSmile'), cheek: pair('cheekSquint'), browInnerUp: one('browInnerUp'),
+        browOuterUp: pair('browOuterUp'), eyeWide: pair('eyeWide'), frown: pair('mouthFrown'),
+        browDown: pair('browDown'), sneer: pair('noseSneer'), upperUp: pair('mouthUpperUp'), press: pair('mouthPress'),
+      },
+      yaw: (dist(nose, P(33)) - dist(nose, P(263))) / iod,
+    };
+  }
+
+  function features(sm, rest) {
+    const v = new Array(D);
+    for (let i = 0; i < GEO.length; i++) v[i] = sm.geo[GEO[i]] - rest.geo[GEO[i]];
+    for (let i = 0; i < BS.length; i++) v[GEO.length + i] = sm.bs[BS[i]] - rest.bs[BS[i]];
+    return v;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Mouth shapes (visemes)
+  // ---------------------------------------------------------------------------
+  //   P  lips pressed together     M B P
+  //   F  lower lip under teeth     F V
+  //   U  small rounded lips        OO W R SH
+  //   O  open rounded lips         OH AW
+  //   A  wide open jaw             AH
+  //   E  spread lips               EE I AY
+  //   T  slightly open, relaxed    T D S N L K G TH
+  //   _  rest (not speaking)
+  const VISEME_LABEL = { P: 'M · B · P', F: 'F · V', U: 'OO · W', O: 'OH', A: 'AH', E: 'EE', T: 'T · D · S', _: 'rest' };
+
+  function classifyViseme(sm, rest, speaking) {
+    const g = sm.geo, b = sm.bs, r = rest.geo;
+    const open = g.open;
+    // Lip geometry relative to this person's relaxed mouth is more reliable than
+    // the rounding/stretch scores, which stay near zero for many faces.
+    const widthRel = (g.width - r.width) / (r.width || 1);
+    const lowerRel = (g.lowerLip - r.lowerLip) / (r.lowerLip || 1);
+    const round = Math.max(b.mouthFunnel, b.mouthPucker * 0.9, -widthRel * 4);
+    const spread = Math.max(b.mouthStretch * 1.2, b.mouthSmile * 0.8, widthRel * 6);
+    const tuck = Math.max(b.mouthRollLower, -lowerRel);
+    if (open < 0.025) {
+      if (!speaking) return '_';
+      return tuck > 0.3 && b.mouthRollUpper < 0.2 ? 'F' : 'P';
+    }
+    if (tuck > 0.3 && open < 0.06) return 'F';
+    if (round > 0.3) return (open > 0.09 || b.jawOpen > 0.25) ? 'O' : 'U';
+    if (open > 0.11 || b.jawOpen > 0.28) return 'A';
+    if (spread > 0.25) return 'E';
+    return speaking ? 'T' : '_';
+  }
+
+  // Collapse a frame-by-frame viseme track into a short code string.
+  function collapseVisemes(frames) {
+    const runs = [];
+    for (let i = 0; i < frames.length; i++) {
+      const f = frames[i], last = runs[runs.length - 1];
+      const tNext = i + 1 < frames.length ? frames[i + 1].t : f.t + 33;
+      if (last && last.v === f.vis) { last.n++; last.ms += tNext - f.t; }
+      else runs.push({ v: f.vis, n: 1, ms: tNext - f.t });
+    }
+    let out = '';
+    for (const r of runs) {
+      if (r.v === '_' || (r.n < 2 && r.ms < 60)) continue;
+      if (out[out.length - 1] !== r.v) out += r.v;
+    }
+    return out;
+  }
+
+  // Rough spelling-to-mouth-shape rules for English, used for untrained phrases.
+  const DI = { ph: 'F', th: 'T', sh: 'U', ch: 'U', wh: 'U', oo: 'U', ou: 'U', ow: 'O', ee: 'E', ea: 'E', ai: 'E', ay: 'E', ey: 'E',
+    oa: 'O', oi: 'OE', oy: 'OE', au: 'O', aw: 'O', ck: 'T', ng: 'T', gh: '', qu: 'TU', er: 'A', ir: 'A', ur: 'U', ar: 'A', or: 'O' };
+  const MONO = { a: 'A', e: 'E', i: 'E', o: 'O', u: 'A', y: 'E', b: 'P', m: 'P', p: 'P', f: 'F', v: 'F', w: 'U', r: 'U', j: 'U', h: '' };
+  function textToVisemes(text) {
+    let out = '';
+    for (let w of String(text).toLowerCase().split(/[^a-z']+/)) {
+      w = w.replace(/'/g, '');
+      if (!w) continue;
+      if (w.length > 2 && /[^aeiou]e$/.test(w)) w = w.slice(0, -1);
+      let i = 0;
+      while (i < w.length) {
+        let code;
+        if (w.substr(i, 3) === 'igh') { code = 'AE'; i += 3; }
+        else if (DI[w.substr(i, 2)] !== undefined) { code = DI[w.substr(i, 2)]; i += 2; }
+        else { code = MONO[w[i]] !== undefined ? MONO[w[i]] : 'T'; i += 1; }
+        for (const c of code) if (out[out.length - 1] !== c) out += c;
+      }
+    }
+    return out;
+  }
+
+  const SUB = { AO: 0.4, OU: 0.4, AU: 0.7, ET: 0.5, AT: 0.6, AE: 0.6, PF: 0.6, UT: 0.7, OT: 0.7, EU: 0.8, PT: 0.8 };
+  const subCost = (a, b) => (a === b ? 0 : SUB[a + b] !== undefined ? SUB[a + b] : SUB[b + a] !== undefined ? SUB[b + a] : 1);
+  const indel = c => (c === 'T' ? 0.5 : 0.9);
+  // Similarity of two viseme strings, 0..1.
+  function visemeScore(a, b) {
+    if (!a.length && !b.length) return 1;
+    const m = a.length, n = b.length;
+    let prev = new Array(n + 1), cur = new Array(n + 1);
+    prev[0] = 0;
+    for (let j = 1; j <= n; j++) prev[j] = prev[j - 1] + indel(b[j - 1]);
+    for (let i = 1; i <= m; i++) {
+      cur[0] = prev[0] + indel(a[i - 1]);
+      for (let j = 1; j <= n; j++) {
+        cur[j] = Math.min(prev[j] + indel(a[i - 1]), cur[j - 1] + indel(b[j - 1]), prev[j - 1] + subCost(a[i - 1], b[j - 1]));
+      }
+      [prev, cur] = [cur, prev];
+    }
+    return Math.max(0, 1 - prev[n] / Math.max(m, n));
+  }
+
+  // ---------------------------------------------------------------------------
+  // Facial expression
+  // ---------------------------------------------------------------------------
+  const EXPRS = ['neutral', 'happy', 'surprised', 'sad', 'angry', 'disgusted'];
+  const EXPR_LABEL = { neutral: 'Neutral', happy: 'Smiling', surprised: 'Surprised', sad: 'Sad', angry: 'Angry', disgusted: 'Disgusted' };
+
+  function expressionRaw(ex) {
+    return {
+      happy: clamp01(1.3 * ex.smile + 0.5 * ex.cheek),
+      surprised: clamp01(0.7 * ex.browInnerUp + 0.7 * ex.browOuterUp + 0.6 * ex.eyeWide),
+      sad: clamp01(2.2 * ex.frown + 0.6 * ex.browInnerUp * (1 - ex.browOuterUp) - 0.8 * ex.smile),
+      angry: clamp01(1.6 * ex.browDown + 0.5 * ex.sneer + 0.3 * ex.press),
+      disgusted: clamp01(2 * ex.sneer + 0.4 * ex.upperUp),
+    };
+  }
+
+  function topExpression(s) {
+    let best = 'neutral', v = 0.4;
+    for (const k of EXPRS) if (k !== 'neutral' && s[k] > v) { best = k; v = s[k]; }
+    return best;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Engine: per-frame tracking, baselines and utterance segmentation
+  // ---------------------------------------------------------------------------
+  class Engine {
+    constructor(cb) {
+      this.cb = cb || {};
+      this.opt = { sensitivity: 5, pauseMs: 600, mode: 'auto', minMs: 280, maxMs: 12000 };
+      this.reset();
+    }
+
+    reset() {
+      this.sm = null; this.rest = null; this.exBase = null;
+      this.prev = null; this.prevT = 0; this.motion = 0; this.noise = 0.01;
+      this.speaking = false; this.holding = false;
+      this.buf = []; this.pre = []; this.above = 0; this.startT = 0; this.lastActive = 0;
+      this.expr = { neutral: 1, happy: 0, surprised: 0, sad: 0, angry: 0, disgusted: 0 };
+      this.cal = null; this.stillMs = 0; this.stillT = 0;
+    }
+
+    calibrate(t, ms) { this.cal = { until: t + (ms || 1500), list: [] }; }
+
+    thresholds() {
+      const s = this.opt.sensitivity;
+      const k = 2 + (10 - s) * 0.45;
+      const on = Math.max(0.012 + (10 - s) * 0.004, this.noise * k);
+      return { on, off: on * 0.55 };
+    }
+
+    push(m, t) {
+      // 1. light smoothing against landmark jitter
+      if (!this.sm) this.sm = { geo: { ...m.geo }, bs: { ...m.bs }, ex: { ...m.ex } };
+      else {
+        const a = 0.6, s = this.sm;
+        for (const k in m.geo) s.geo[k] += (m.geo[k] - s.geo[k]) * a;
+        for (const k in m.bs) s.bs[k] += (m.bs[k] - s.bs[k]) * a;
+        for (const k in m.ex) s.ex[k] += (m.ex[k] - s.ex[k]) * a;
+      }
+      const sm = this.sm;
+
+      // 2. calibration of the relaxed face
+      if (this.cal) {
+        this.cal.list.push({ geo: { ...sm.geo }, bs: { ...sm.bs }, ex: { ...sm.ex } });
+        if (t >= this.cal.until && this.cal.list.length >= 5) {
+          const L = this.cal.list, mean = part => {
+            const o = {};
+            for (const k in L[0][part]) o[k] = L.reduce((s, x) => s + x[part][k], 0) / L.length;
+            return o;
+          };
+          this.rest = { geo: mean('geo'), bs: mean('bs') };
+          this.exBase = expressionRaw(mean('ex'));
+          this.cal = null;
+          this.noise = 0.01;
+        }
+      }
+      if (!this.rest) this.rest = { geo: { ...sm.geo }, bs: { ...sm.bs } };
+
+      // 3. features and lip-motion energy
+      const vec = features(sm, this.rest);
+      let mo = 0;
+      if (this.prev) {
+        for (const [i, w] of MOTION_W) mo += w * Math.abs(vec[i] - this.prev[i]);
+        mo *= 33 / Math.max(10, Math.min(200, t - this.prevT));
+      }
+      this.prev = vec; this.prevT = t;
+      this.motion = this.motion * 0.5 + mo * 0.5;
+      const th = this.thresholds();
+      const openRel = sm.geo.open - this.rest.geo.open;
+
+      // 4. expression
+      const raw = expressionRaw(sm.ex);
+      let maxE = 0;
+      for (const k in raw) {
+        const b = this.exBase ? Math.min(0.8, this.exBase[k]) : 0;
+        const v = clamp01((raw[k] - b) / (1 - b));
+        this.expr[k] += (v - this.expr[k]) * 0.15;
+        if (this.expr[k] > maxE) maxE = this.expr[k];
+      }
+      this.expr.neutral = clamp01(1 - 1.6 * maxE);
+
+      // 5. mouth shape
+      const vis = classifyViseme(sm, this.rest, this.speaking);
+      const frame = { t, vec, vis, motion: this.motion, expr: { ...this.expr } };
+
+      // 6. segmentation
+      if (this.cal) { /* never segment while calibrating */ }
+      else if (this.opt.mode === 'hold') {
+        if (this.holding) this.buf.push(frame); else this.keepPre(frame);
+      } else this.auto(frame, th);
+
+      // 7. follow the relaxed face while the lips are still: features are measured
+      // relative to it, so it must settle quickly after speech or a bad calibration
+      if (!this.speaking && !this.cal && this.motion < th.off) {
+        this.stillMs = (this.stillMs || 0) + Math.min(200, t - (this.stillT || t));
+        const base = this.stillMs > 300 ? 0.08 : 0.02;
+        for (const k in this.rest.geo) {
+          const a = k === 'open' && sm.geo.open < this.rest.geo.open ? Math.max(0.1, base) : base;
+          this.rest.geo[k] += (sm.geo[k] - this.rest.geo[k]) * a;
+        }
+        for (const k in this.rest.bs) this.rest.bs[k] += (sm.bs[k] - this.rest.bs[k]) * base;
+      } else this.stillMs = 0;
+      this.stillT = t;
+
+      return {
+        t, vec, vis, motion: this.motion, on: th.on, off: th.off, open: openRel,
+        speaking: this.speaking, calibrating: !!this.cal, expr: this.expr, exprTop: topExpression(this.expr), yaw: m.yaw,
+      };
+    }
+
+    keepPre(frame) {
+      this.pre.push(frame);
+      while (this.pre.length && frame.t - this.pre[0].t > 250) this.pre.shift();
+    }
+
+    auto(frame, th) {
+      if (!this.speaking) {
+        this.keepPre(frame);
+        this.above = this.motion > th.on ? this.above + 1 : 0;
+        // Noise floor: follows quiet stretches quickly and rises only very slowly,
+        // so it tracks still lips rather than the speech that sometimes stays under the threshold.
+        this.noise += (this.motion - this.noise) * (this.motion < this.noise ? 0.1 : 0.004);
+        this.noise = Math.min(0.1, Math.max(0.003, this.noise));
+        if (this.above >= 2) {
+          this.speaking = true;
+          this.buf = this.pre.slice(); this.pre = [];
+          this.startT = this.buf[0].t; this.lastActive = frame.t;
+          if (this.cb.onSpeaking) this.cb.onSpeaking(true);
+        }
+      } else {
+        this.buf.push(frame);
+        if (this.motion > th.off) this.lastActive = frame.t;
+        if (frame.t - this.lastActive > this.opt.pauseMs) this.finish(this.lastActive + 150, th.on);
+        else if (frame.t - this.startT > this.opt.maxMs) this.finish(frame.t, th.on);
+      }
+    }
+
+    finish(endT, needPeak) {
+      const frames = this.buf.filter(f => f.t <= endT);
+      this.speaking = false; this.holding = false;
+      this.buf = []; this.pre = []; this.above = 0;
+      if (this.cb.onSpeaking) this.cb.onSpeaking(false);
+      if (frames.length < 4) return;
+      const dur = frames[frames.length - 1].t - frames[0].t;
+      if (dur < this.opt.minMs) return;
+      if (needPeak && Math.max(...frames.map(f => f.motion)) < needPeak) return;
+      this.emit(frames);
+    }
+
+    emit(frames) {
+      const sum = {};
+      for (const k of EXPRS) sum[k] = frames.reduce((s, f) => s + f.expr[k], 0) / frames.length;
+      const utt = {
+        frames, start: frames[0].t, end: frames[frames.length - 1].t,
+        dur: frames[frames.length - 1].t - frames[0].t,
+        vis: collapseVisemes(frames), expr: topExpression(sum), exprScores: sum,
+      };
+      if (this.cb.onUtterance) this.cb.onUtterance(utt);
+    }
+
+    holdStart(t) {
+      if (this.holding) return;
+      this.holding = true; this.speaking = true;
+      this.buf = this.pre.slice(); this.pre = [];
+      this.startT = this.buf.length ? this.buf[0].t : t;
+      if (this.cb.onSpeaking) this.cb.onSpeaking(true);
+    }
+
+    holdEnd() {
+      if (!this.holding) return;
+      let frames = this.buf;
+      const off = this.thresholds().off;
+      let a = frames.findIndex(f => f.motion > off), b = -1;
+      for (let i = frames.length - 1; i >= 0; i--) if (frames[i].motion > off) { b = i; break; }
+      if (a >= 0 && b >= a) {
+        // Trim to the moving part, unless that leaves too little of what was held.
+        const t0 = frames[a].t - 150, t1 = frames[b].t + 150;
+        const cut = frames.filter(f => f.t >= t0 && f.t <= t1);
+        if (cut.length >= 4 && cut[cut.length - 1].t - cut[0].t >= this.opt.minMs) frames = cut;
+      }
+      this.buf = frames;
+      this.finish(Infinity, 0);
+    }
+
+    faceLost() {
+      if (this.holding) this.holdEnd();
+      else if (this.speaking) this.finish(this.lastActive + 150, this.thresholds().on);
+      this.prev = null; this.sm = null;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Recogniser
+  // ---------------------------------------------------------------------------
+  function resample(vecs, n) {
+    n = n || RL;
+    const m = vecs.length, out = new Array(n * D);
+    for (let i = 0; i < n; i++) {
+      const pos = m === 1 ? 0 : i * (m - 1) / (n - 1);
+      const i0 = Math.floor(pos), i1 = Math.min(i0 + 1, m - 1), f = pos - i0;
+      for (let k = 0; k < D; k++) out[i * D + k] = vecs[i0][k] + (vecs[i1][k] - vecs[i0][k]) * f;
+    }
+    return out;
+  }
+
+  function makeSample(utt) {
+    const f = resample(utt.frames.map(x => x.vec)).map(v => Math.round(v * 1e4) / 1e4);
+    return { f, d: Math.round(utt.dur), v: utt.vis, t: Date.now() };
+  }
+
+  function dtw(a, b, dim) {
+    const n = RL, INF = 1e18, M = new Float64Array(n * n).fill(INF);
+    for (let i = 0; i < n; i++) {
+      const j0 = Math.max(0, i - BAND), j1 = Math.min(n - 1, i + BAND);
+      for (let j = j0; j <= j1; j++) {
+        let c = 0;
+        const ai = i * dim, bj = j * dim;
+        for (let k = 0; k < dim; k++) { const d = a[ai + k] - b[bj + k]; c += d * d; }
+        c = Math.sqrt(c);
+        let best;
+        if (i === 0 && j === 0) best = 0;
+        else {
+          best = INF;
+          if (i > 0) best = Math.min(best, M[(i - 1) * n + j]);
+          if (j > 0) best = Math.min(best, M[i * n + j - 1]);
+          if (i > 0 && j > 0) best = Math.min(best, M[(i - 1) * n + j - 1]);
+        }
+        M[i * n + j] = c + best;
+      }
+    }
+    return M[n * n - 1] / (2 * n);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Sentence reading: connected-word matching
+  // ---------------------------------------------------------------------------
+  // A sentence is a stretch of lip movement made of recorded words said one after
+  // another, with or without small pauses. A one-pass dynamic-programming search
+  // (as in classic connected-digit recognisers) finds the sequence of recorded
+  // words whose movements, stretched or squeezed in time, best explain it.
+  const STEP = 50;          // ms per frame on the sentence time grid
+  const SEQ_DELTA_W = 1.0;  // weight of velocity features in sentence reading
+  const SENT = { wordPenalty: 2, silenceWeight: 1.0, silenceBias: 0.15, stayPenalty: 0.2, skipPenalty: 0.3, edge: 2, edgePenalty: 0.5 };
+
+  // Resample an utterance's frames onto an even 50 ms grid.
+  function gridRows(frames) {
+    const t0 = frames[0].t, t1 = frames[frames.length - 1].t;
+    const n = Math.max(2, Math.round((t1 - t0) / STEP) + 1);
+    const rows = [];
+    let i = 0;
+    for (let s = 0; s < n; s++) {
+      const t = t0 + s * STEP;
+      while (i < frames.length - 2 && frames[i + 1].t < t) i++;
+      const a = frames[i], b = frames[Math.min(i + 1, frames.length - 1)];
+      const f = b.t > a.t ? Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t))) : 0;
+      rows.push(a.vec.map((v, k) => v + (b.vec[k] - v) * f));
+    }
+    return { rows, t0 };
+  }
+
+  let idCounter = 0;
+  const makeId = () => Date.now().toString(36) + (idCounter++).toString(36) + Math.random().toString(36).slice(2, 6);
+  const newPhrase = (text, vis) => ({ id: makeId(), text, vis: vis || textToVisemes(text), samples: [] });
+
+  class Recognizer {
+    constructor() { this.phrases = []; this.std = DEFAULT_STD.slice(); this.cache = new WeakMap(); this.typical = 0; this.ver = 0; }
+
+    setPhrases(p) { this.phrases = p; this.refresh(); }
+
+    // Recompute normalisation from all recordings (shrunk towards the prior).
+    refresh() {
+      const s = new Float64Array(D), s2 = new Float64Array(D);
+      let n = 0;
+      for (const p of this.phrases) for (const smp of p.samples) {
+        for (let t = 0; t < RL; t++) for (let k = 0; k < D; k++) { const v = smp.f[t * D + k]; s[k] += v; s2[k] += v * v; }
+        n += RL;
+      }
+      const K = 300;
+      for (let k = 0; k < D; k++) {
+        const varD = n ? Math.max(0, s2[k] / n - (s[k] / n) ** 2) : 0;
+        const sd = Math.sqrt((n * varD + K * DEFAULT_STD[k] ** 2) / (n + K));
+        this.std[k] = Math.max(sd, 0.5 * DEFAULT_STD[k]);
+      }
+      this.cache = new WeakMap(); this.typical = 0; this.ver++;
+    }
+
+    prepFlat(f) {
+      const x = new Float64Array(RL * D), out = new Float64Array(RL * D * 2);
+      for (let t = 0; t < RL; t++) for (let k = 0; k < D; k++) x[t * D + k] = f[t * D + k] / this.std[k];
+      for (let t = 0; t < RL; t++) {
+        const tp = Math.max(0, t - 1), tn = Math.min(RL - 1, t + 1);
+        for (let k = 0; k < D; k++) {
+          out[t * 2 * D + k] = x[t * D + k];
+          out[t * 2 * D + D + k] = DELTA_W * (x[tn * D + k] - x[tp * D + k]) / (tn - tp);
+        }
+      }
+      return out;
+    }
+
+    prep(sample) {
+      let p = this.cache.get(sample);
+      if (!p) { p = this.prepFlat(sample.f); this.cache.set(sample, p); }
+      return p;
+    }
+
+    dist(qa, qd, sample) {
+      return dtw(qa, this.prep(sample), 2 * D) + 0.5 * Math.abs(Math.log(Math.max(50, qd) / Math.max(50, sample.d)));
+    }
+
+    // Normalised features plus velocity, for rows on the 50 ms grid.
+    prepRows(rows) {
+      const n = rows.length, x = new Float64Array(n * D), out = new Float64Array(n * 2 * D);
+      for (let t = 0; t < n; t++) for (let k = 0; k < D; k++) x[t * D + k] = rows[t][k] / this.std[k];
+      for (let t = 0; t < n; t++) {
+        const tp = Math.max(0, t - 1), tn = Math.min(n - 1, t + 1);
+        for (let k = 0; k < D; k++) {
+          out[t * 2 * D + k] = x[t * D + k];
+          out[t * 2 * D + D + k] = tn > tp ? SEQ_DELTA_W * (x[tn * D + k] - x[tp * D + k]) / (tn - tp) : 0;
+        }
+      }
+      return out;
+    }
+
+    // Every recording as a template at its natural length on the 50 ms grid.
+    templates() {
+      if (this.tpl && this.tplVer === this.ver) return this.tpl;
+      const list = [];
+      for (const p of this.phrases) for (const smp of p.samples) {
+        const src = [];
+        for (let t = 0; t < RL; t++) src.push(smp.f.slice(t * D, t * D + D));
+        // Keep only the moving part: a recording made on its own starts and ends
+        // with still lips that are not there when the word sits inside a sentence.
+        const sp = [];
+        let total = 0;
+        for (let t = 0; t < RL - 1; t++) {
+          let v = 0;
+          for (let k = 0; k < D; k++) { const d = (src[t + 1][k] - src[t][k]) / this.std[k]; v += d * d; }
+          sp.push(Math.sqrt(v)); total += sp[t];
+        }
+        let lo = 0, hi = RL - 1, cum = 0;
+        if (total > 0) {
+          while (lo < RL - 2 && cum + sp[lo] < 0.04 * total) cum += sp[lo++];
+          cum = 0;
+          while (hi > lo + 2 && cum + sp[hi - 1] < 0.04 * total) cum += sp[--hi];
+          lo = Math.max(0, lo - 1); hi = Math.min(RL - 1, hi + 1);
+        }
+        // ...and the run-up from, and return to, the relaxed mouth: inside a sentence
+        // a word starts from the previous word's shape, not from rest.
+        const dev = src.map(r => { let v = 0; for (let k = 0; k < D; k++) v += (r[k] / this.std[k]) ** 2; return Math.sqrt(v); });
+        const peak = Math.max(...dev.slice(lo, hi + 1));
+        while (lo < hi - 3 && dev[lo + 1] < 0.3 * peak) lo++;
+        while (hi > lo + 3 && dev[hi - 1] < 0.3 * peak) hi--;
+        const kept = src.slice(lo, hi + 1);
+        const dur = smp.d * (hi - lo) / (RL - 1);
+        const n = Math.max(3, Math.min(120, Math.round(dur / STEP) + 1));
+        const flat = resample(kept, n), rows = [];
+        for (let t = 0; t < n; t++) rows.push(flat.slice(t * D, t * D + D));
+        list.push({ phrase: p, n, x: this.prepRows(rows) });
+      }
+      this.tpl = list; this.tplVer = this.ver;
+      return list;
+    }
+
+    // Read a sentence: returns the recorded words in order, with the time span of each.
+    readSentence(utt, opt) {
+      const o = Object.assign({}, SENT, opt);
+      const tpl = this.templates();
+      if (!tpl.length || utt.frames.length < 2) return null;
+      const { rows, t0 } = gridRows(utt.frames);
+      const X = this.prepRows(rows), T = rows.length, DD = 2 * D, INF = 1e18;
+      const M = tpl.length;
+      const prevC = tpl.map(q => new Float64Array(q.n).fill(INF)), curC = tpl.map(q => new Float64Array(q.n));
+      const prevS = tpl.map(q => new Int32Array(q.n)), curS = tpl.map(q => new Int32Array(q.n));
+      const bestC = new Float64Array(T), bestK = new Int32Array(T), bestS = new Int32Array(T);
+      const silC = new Float64Array(T), silK = new Int32Array(T), silS = new Int32Array(T), silE = new Int32Array(T);
+      const entK = new Int32Array(T), entS = new Int32Array(T), entE = new Int32Array(T);
+      for (let t = 0; t < T; t++) {
+        const xt = t * DD;
+        // cost of starting a new word at t, and which word (if any) came before it
+        let ec;
+        if (t === 0) { ec = o.wordPenalty; entK[t] = -1; entS[t] = -1; entE[t] = -1; }
+        else if (bestC[t - 1] <= silC[t - 1]) { ec = bestC[t - 1] + o.wordPenalty; entK[t] = bestK[t - 1]; entS[t] = bestS[t - 1]; entE[t] = t - 1; }
+        else { ec = silC[t - 1] + o.wordPenalty; entK[t] = silK[t - 1]; entS[t] = silS[t - 1]; entE[t] = silE[t - 1]; }
+        // pause between words: close to the relaxed mouth, little movement
+        let ds = 0;
+        for (let k = 0; k < DD; k++) ds += X[xt + k] * X[xt + k];
+        ds = o.silenceWeight * Math.sqrt(ds) + o.silenceBias;
+        if (t === 0) { silC[t] = ds; silK[t] = -1; silS[t] = -1; silE[t] = -1; }
+        else if (silC[t - 1] <= bestC[t - 1]) { silC[t] = silC[t - 1] + ds; silK[t] = silK[t - 1]; silS[t] = silS[t - 1]; silE[t] = silE[t - 1]; }
+        else { silC[t] = bestC[t - 1] + ds; silK[t] = bestK[t - 1]; silS[t] = bestS[t - 1]; silE[t] = t - 1; }
+        // words
+        bestC[t] = INF; bestK[t] = -1; bestS[t] = -1;
+        for (let m = 0; m < M; m++) {
+          const q = tpl[m], n = q.n, pc = prevC[m], cc = curC[m], ps = prevS[m], cs = curS[m], qx = q.x;
+          for (let j = 0; j < n; j++) {
+            let d = 0;
+            const qj = j * DD;
+            for (let k = 0; k < DD; k++) { const v = X[xt + k] - qx[qj + k]; d += v * v; }
+            d = Math.sqrt(d);
+            let c = pc[j] + o.stayPenalty, st = ps[j];
+            if (j <= o.edge && ec + j * o.edgePenalty < c) { c = ec + j * o.edgePenalty; st = t; }
+            if (j > 0) {
+              if (pc[j - 1] < c) { c = pc[j - 1]; st = ps[j - 1]; }
+              if (j > 1 && pc[j - 2] < c) { c = pc[j - 2]; st = ps[j - 2]; }
+              if (j > 2 && pc[j - 3] + o.skipPenalty < c) { c = pc[j - 3] + o.skipPenalty; st = ps[j - 3]; }
+            }
+            cc[j] = c >= INF ? INF : c + d; cs[j] = st;
+          }
+          // a word may also end a frame or two early when it runs into the next one
+          for (let j = Math.max(0, n - 1 - o.edge); j < n; j++) {
+            const c = cc[j] + (n - 1 - j) * o.edgePenalty;
+            if (c < bestC[t]) { bestC[t] = c; bestK[t] = m; bestS[t] = cs[j]; }
+          }
+        }
+        for (let m = 0; m < M; m++) {
+          const a = prevC[m]; prevC[m] = curC[m]; curC[m] = a;
+          const b = prevS[m]; prevS[m] = curS[m]; curS[m] = b;
+        }
+      }
+      let k, st, en, cost;
+      if (bestC[T - 1] <= silC[T - 1]) { k = bestK[T - 1]; st = bestS[T - 1]; en = T - 1; cost = bestC[T - 1]; }
+      else { k = silK[T - 1]; st = silS[T - 1]; en = silE[T - 1]; cost = silC[T - 1]; }
+      const words = [];
+      while (k >= 0 && st >= 0) {
+        words.unshift({ phrase: tpl[k].phrase, start: t0 + st * STEP, end: t0 + en * STEP });
+        const nk = entK[st], ns = entS[st], ne = entE[st];
+        k = nk; st = ns; en = ne;
+      }
+      return { words, cost: cost / T };
+    }
+
+    // Recognise one stretch of frames as a single recorded item (for alternatives).
+    rankSegment(frames) {
+      if (frames.length < 2) return [];
+      const sample = makeSample({ frames, dur: frames[frames.length - 1].t - frames[0].t, vis: '' });
+      const list = this.scoreAll(this.prepFlat(sample.f), sample.d);
+      if (!list.length) return [];
+      const best = list[0].score, tau = 0.2 * best + 0.02;
+      let z = 0;
+      for (const r of list) { r.conf = Math.exp(-(r.score - best) / tau); z += r.conf; }
+      for (const r of list) r.conf /= z;
+      return list;
+    }
+
+    trained() { return this.phrases.filter(p => p.samples.length); }
+    mode() { return this.trained().length >= 2 ? 'trained' : 'quick'; }
+
+    scoreAll(qa, qd, skip) {
+      const out = [];
+      for (const p of this.phrases) {
+        const ds = [];
+        for (const s of p.samples) if (s !== skip) ds.push(this.dist(qa, qd, s));
+        if (!ds.length) continue;
+        ds.sort((x, y) => x - y);
+        const k = Math.min(2, ds.length);
+        let sc = 0;
+        for (let i = 0; i < k; i++) sc += ds[i];
+        out.push({ phrase: p, score: sc / k, nearest: ds[0] });
+      }
+      return out.sort((x, y) => x.score - y.score);
+    }
+
+    classify(utt) {
+      if (!this.phrases.length) return null;
+      if (this.mode() === 'trained') {
+        const sample = makeSample(utt);
+        const list = this.scoreAll(this.prepFlat(sample.f), sample.d);
+        const best = list[0].score, tau = 0.2 * best + 0.02;
+        let z = 0;
+        for (const r of list) { r.conf = Math.exp(-(r.score - best) / tau); z += r.conf; }
+        for (const r of list) r.conf /= z;
+        const unsure = list[0].conf < 0.45 || (this.typical > 0 && best > 2 * this.typical);
+        return { mode: 'trained', list, unsure };
+      }
+      const list = this.phrases.map(p => ({ phrase: p, score: visemeScore(utt.vis, p.vis) }))
+        .sort((x, y) => y.score - x.score);
+      let z = 0;
+      for (const r of list) { r.conf = Math.exp((r.score - list[0].score) / 0.08); z += r.conf; }
+      for (const r of list) r.conf /= z;
+      return { mode: 'quick', list, unsure: true };
+    }
+
+    // Leave-one-out self test over the recordings. Yields to the UI as it goes.
+    async evaluate(onProgress) {
+      const ver = this.ver;
+      const queries = [];
+      for (const p of this.phrases) if (p.samples.length >= 2) for (const s of p.samples) queries.push([p, s]);
+      if (this.trained().length < 2 || !queries.length) return null;
+      let ok = 0;
+      const near = [];
+      for (let i = 0; i < queries.length; i++) {
+        const [p, s] = queries[i];
+        const list = this.scoreAll(this.prep(s), s.d, s);
+        if (list[0] && list[0].phrase === p) ok++;
+        const own = list.find(r => r.phrase === p);
+        if (own) near.push(own.nearest);
+        if (i % 6 === 5) {
+          if (onProgress) onProgress(i + 1, queries.length);
+          await new Promise(r => setTimeout(r, 0));
+          if (ver !== this.ver) return null; // recordings changed meanwhile
+        }
+      }
+      near.sort((a, b) => a - b);
+      this.typical = near[Math.floor(near.length / 2)] || 0;
+      return { acc: ok / queries.length, n: queries.length };
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Phrase sets (mouth-shape codes hand-written where spelling misleads)
+  // ---------------------------------------------------------------------------
+  const PACKS = {
+    words: [['I', 'AE'], ['You', 'EU'], ['We', 'UE'], ['Want', 'UAT'], ['Need', 'TET'], ['Water', 'UOTA'], ['Food', 'FUT'],
+      ['Help', 'ETP'], ['Please', 'PTET'], ['Thank you', 'TATEU'], ['Yes', 'ET'], ['No', 'TO'], ['Go', 'TO'], ['Come', 'TAP'],
+      ['Home', 'OP'], ['Doctor', 'TATA'], ['Pain', 'PET'], ['Now', 'TAU'], ['Later', 'TETA'], ['Sleep', 'TTEP'], ['Eat', 'ET'],
+      ['Drink', 'TUET'], ['Bathroom', 'PATUP'], ['Good', 'TUT'], ['Bad', 'PAT'], ['Call', 'TOT'], ['Stop', 'TAP'],
+      ['More', 'PO'], ['Medicine', 'PETETET'], ['Family', 'FAPETE']],
+    everyday: [['Hello', 'ETO'], ['Yes', 'ET'], ['No', 'TO'], ['Thank you', 'TATEU'], ['Please', 'PTET'],
+      ['Sorry', 'TOUE'], ['Help', 'ETP'], ['Water', 'UOTA'], ['Food', 'FUT'], ['Stop', 'TAP'], ['Wait', 'UET'],
+      ['Okay', 'OTE'], ['Good morning', 'TUTPOTET'], ['I love you', 'AETAFEU'], ['Goodbye', 'TUTPAE']],
+    care: [['Pain', 'PET'], ['Doctor', 'TATA'], ['Medicine', 'PETETET'], ['Bathroom', 'PATUP'], ['I am hungry', 'AEAPATUE'],
+      ['I am tired', 'AEAPTAEUT'], ['Cold', 'TOT'], ['Hot', 'AT'], ['Come here', 'TAPEA'], ['Call the nurse', 'TOTATUT'],
+      ['Good night', 'TUTAET'], ['I need rest', 'AETETUET']],
+    numbers: [['One', 'UAT'], ['Two', 'TU'], ['Three', 'TUE'], ['Four', 'FO'], ['Five', 'FAEF'], ['Six', 'TET'],
+      ['Seven', 'TEFAT'], ['Eight', 'ET'], ['Nine', 'TAET'], ['Ten', 'TET']],
+  };
+
+  const LipCore = {
+    OUTER, INNER, FEATS, D, RL, VISEME_LABEL, EXPRS, EXPR_LABEL, PACKS,
+    measure, features, classifyViseme, collapseVisemes, textToVisemes, visemeScore, gridRows, SENT,
+    expressionRaw, topExpression, resample, makeSample, dtw, newPhrase, makeId, Engine, Recognizer,
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = LipCore;
+  else root.LipCore = LipCore;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* Lip reader – user interface. Depends on core.js (window.LipCore). */
+(() => {
+  'use strict';
+  const C = window.LipCore;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const MP_VER = '1.2.3';
+  const MP_BASE = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}`;
+  const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+  const KEY = 'lipreader.v1';
+
+  const video = $('video'), overlay = $('overlay'), octx = overlay.getContext('2d');
+  const mouthCam = $('mouthCam'), mctx = mouthCam.getContext('2d');
+  const stage = $('stage');
+  let stream = null, running = false, raf = 0;
+
+  // ---------------------------------------------------------------------------
+  // Storage
+  // ---------------------------------------------------------------------------
+  const DEFAULTS = { mode: 'auto', reading: 'sentence', sensitivity: 5, pauseMs: 600, perPhrase: 3, learn: true, speakEach: false,
+    hideUnsure: false, outline: true, mouthCam: true, mirror: true, deviceId: '' };
+
+  function load() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY));
+      if (s && Array.isArray(s.phrases)) return { phrases: s.phrases, settings: { ...DEFAULTS, ...s.settings } };
+    } catch (e) { /* storage blocked or corrupt */ }
+    return { phrases: C.PACKS.words.map(([t, v]) => C.newPhrase(t, v)), settings: { ...DEFAULTS } };
+  }
+  const store = load();
+  const S = store.settings;
+  let saveTimer = 0;
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try { localStorage.setItem(KEY, JSON.stringify(store)); }
+      catch (e) { toast('Could not save recordings in this browser (storage full or blocked). Export them to keep them.'); }
+    }, 250);
+  }
+  const phraseById = id => store.phrases.find(p => p.id === id);
+
+  // ---------------------------------------------------------------------------
+  // Small UI helpers
+  // ---------------------------------------------------------------------------
+  function setStatus(text, err) { const el = $('status'); el.textContent = text; el.classList.toggle('err', !!err); }
+  let toastTimer = 0;
+  function toast(text, ms) {
+    const el = $('toast'); el.textContent = text; el.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, ms || 3500);
+  }
+  let capTimer = 0;
+  function caption(html, ms) {
+    const el = $('caption'); el.innerHTML = html; el.classList.add('show');
+    clearTimeout(capTimer);
+    if (ms) capTimer = setTimeout(() => el.classList.remove('show'), ms);
+  }
+  function speak(text) {
+    if (!text) return;
+    if (!('speechSynthesis' in window)) { toast('This browser cannot speak text aloud.'); return; }
+    try { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); }
+    catch (e) { toast('Could not speak aloud here.'); }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Engine and recogniser
+  // ---------------------------------------------------------------------------
+  const rec = new C.Recognizer();
+  rec.setPhrases(store.phrases);
+  const eng = new C.Engine({ onUtterance: onUtterance, onSpeaking: onSpeaking });
+
+  function applySettings() {
+    eng.opt.sensitivity = S.sensitivity;
+    eng.opt.pauseMs = S.pauseMs;
+    if (eng.opt.mode !== S.mode && eng.holding) eng.holdEnd();
+    eng.opt.mode = S.mode;
+    stage.classList.toggle('mirror', S.mirror);
+    $('holdBtn').hidden = S.mode !== 'hold' || !running;
+    mouthCam.hidden = !S.mouthCam || !running;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Face tracker (MediaPipe Face Landmarker, loaded from CDN)
+  // ---------------------------------------------------------------------------
+  let landmarker = null;
+  async function fetchProgress(url, onp) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const total = +res.headers.get('content-length') || 0;
+    if (!res.body || !res.body.getReader) return new Uint8Array(await res.arrayBuffer());
+    const reader = res.body.getReader(), chunks = [];
+    let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value); got += value.length; onp(got, total);
+    }
+    const out = new Uint8Array(got);
+    let o = 0;
+    for (const c of chunks) { out.set(c, o); o += c.length; }
+    return out;
+  }
+  async function loadTracker() {
+    setStatus('Loading face tracker…');
+    const vision = await import(`${MP_BASE}/vision_bundle.mjs`);
+    const files = await vision.FilesetResolver.forVisionTasks(`${MP_BASE}/wasm`);
+    const model = await fetchProgress(MODEL_URL, (got, total) => setStatus('Downloading face model… ' +
+      (total ? Math.round(got / total * 100) + '%' : (got / 1e6).toFixed(1) + ' MB')));
+    const opts = (buf, delegate) => ({
+      baseOptions: { modelAssetBuffer: buf, delegate }, runningMode: 'VIDEO', numFaces: 1,
+      outputFaceBlendshapes: true, minFaceDetectionConfidence: 0.5, minFacePresenceConfidence: 0.5, minTrackingConfidence: 0.5,
+    });
+    try { landmarker = await vision.FaceLandmarker.createFromOptions(files, opts(model.slice(), 'GPU')); }
+    catch (e) { landmarker = await vision.FaceLandmarker.createFromOptions(files, opts(model, 'CPU')); }
+    setStatus(running ? 'Reading lips' : 'Ready. Start the camera');
+  }
+  const trackerReady = loadTracker().catch(err => {
+    console.error(err);
+    setStatus('Could not load the face tracker. Check the internet connection and reload the page.', true);
+    throw err;
+  });
+  trackerReady.catch(() => {});
+
+  // ---------------------------------------------------------------------------
+  // Camera
+  // ---------------------------------------------------------------------------
+  async function startCamera() {
+    const note = $('introNote');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      note.textContent = window.isSecureContext === false
+        ? 'The camera only works on a secure page. Open this page over https, or from http://localhost.'
+        : 'This browser cannot open the camera.';
+      return;
+    }
+    $('startBtn').disabled = true;
+    note.textContent = 'Asking for permission to use the camera…';
+    const size = { width: { ideal: 640 }, height: { ideal: 480 } };
+    try {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: false,
+          video: S.deviceId ? { deviceId: { exact: S.deviceId }, ...size } : { facingMode: 'user', ...size } });
+      } catch (e) {
+        if (!S.deviceId || e.name !== 'OverconstrainedError' && e.name !== 'NotFoundError') throw e;
+        S.deviceId = ''; save();
+        stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', ...size } });
+      }
+    } catch (e) {
+      $('startBtn').disabled = false;
+      note.textContent = e.name === 'NotAllowedError' ? 'Camera permission was refused. Allow the camera for this site (usually from the icon in the address bar) and try again.'
+        : e.name === 'NotFoundError' ? 'No camera was found on this device.'
+        : e.name === 'NotReadableError' ? 'The camera is in use by another app. Close it and try again.'
+        : 'Could not open the camera: ' + e.message;
+      return;
+    }
+    video.srcObject = stream;
+    try { await video.play(); } catch (e) { /* autoplay is allowed for muted video */ }
+    note.textContent = '';
+    $('intro').hidden = true;
+    $('hud').hidden = false;
+    $('camBtn').hidden = false;
+    $('camBtn').textContent = 'Stop camera';
+    running = true;
+    applySettings();
+    listCameras();
+    if (!landmarker) {
+      caption('Loading the face tracker…');
+      try { await trackerReady; } catch (e) { caption('The face tracker could not load.'); return; }
+      if (!running) return;
+    }
+    setStatus('Reading lips');
+    beginCalibration();
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(loop);
+  }
+
+  function stopCamera() {
+    running = false;
+    cancelAnimationFrame(raf);
+    if (eng.holding) eng.holdEnd();
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = null; video.srcObject = null;
+    octx.clearRect(0, 0, overlay.width, overlay.height);
+    $('intro').hidden = false; $('hud').hidden = true;
+    $('startBtn').disabled = false;
+    $('camBtn').textContent = 'Start camera';
+    stage.classList.remove('talking');
+    $('caption').classList.remove('show');
+    if (training) stopTraining();
+    applySettings();
+    if (landmarker) setStatus('Camera stopped');
+  }
+
+  async function listCameras() {
+    try {
+      const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+      const sel = $('sCam');
+      sel.innerHTML = '<option value="">Default camera</option>' +
+        devs.map((d, i) => `<option value="${esc(d.deviceId)}">${esc(d.label || 'Camera ' + (i + 1))}</option>`).join('');
+      sel.value = devs.some(d => d.deviceId === S.deviceId) ? S.deviceId : '';
+    } catch (e) { /* not available */ }
+  }
+
+  function beginCalibration() {
+    eng.reset();
+    eng.calibrate(performance.now(), 1500);
+    caption('Keep a relaxed, closed mouth for a moment…', 1700);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Per-frame loop
+  // ---------------------------------------------------------------------------
+  let lastVT = -1, lastT = 0, fpsN = 0, fpsT = 0, faceSeen = true, lastState = null;
+  const hist = [];      // signal history for the timeline
+  const visLive = [];   // recent mouth shapes
+  let visRun = { v: '', n: 0 };
+
+  function loop() {
+    raf = requestAnimationFrame(loop);
+    if (!running || !landmarker || video.readyState < 2 || video.currentTime === lastVT) return;
+    lastVT = video.currentTime;
+    let t = performance.now();
+    if (t <= lastT) t = lastT + 1;
+    lastT = t;
+    if (overlay.width !== video.videoWidth || overlay.height !== video.videoHeight) {
+      overlay.width = video.videoWidth; overlay.height = video.videoHeight;
+    }
+    let res;
+    try { res = landmarker.detectForVideo(video, t); } catch (e) { console.error(e); return; }
+    onResult(res, t);
+    fpsN++;
+    if (t - fpsT > 1000) { $('fps').textContent = Math.round(fpsN * 1000 / (t - fpsT)) + ' frames/s'; fpsN = 0; fpsT = t; }
+  }
+
+  function onResult(res, t) {
+    octx.clearRect(0, 0, overlay.width, overlay.height);
+    const lm = res.faceLandmarks && res.faceLandmarks[0];
+    if (!lm) {
+      if (faceSeen) { eng.faceLost(t); faceSeen = false; }
+      $('talkChip').textContent = 'No face in view';
+      $('talkChip').classList.remove('on');
+      stage.classList.remove('talking');
+      pushHistory({ t, open: 0, motion: 0, on: lastState ? lastState.on : 0, speaking: false });
+      return;
+    }
+    faceSeen = true;
+    const bs = {};
+    const cats = res.faceBlendshapes && res.faceBlendshapes[0] ? res.faceBlendshapes[0].categories : [];
+    for (const c of cats) bs[c.categoryName] = c.score;
+    const st = eng.push(C.measure(lm, bs, video.videoWidth, video.videoHeight), t);
+    lastState = st;
+    draw(lm, st);
+    hud(st);
+    pushHistory(st);
+    trackVisemes(st.vis, st.speaking);
+  }
+
+  function draw(lm, st) {
+    const w = overlay.width, h = overlay.height;
+    if (S.outline) {
+      const lw = Math.max(1.5, w / 320);
+      const path = idx => { octx.beginPath(); idx.forEach((i, k) => k ? octx.lineTo(lm[i].x * w, lm[i].y * h) : octx.moveTo(lm[i].x * w, lm[i].y * h)); octx.closePath(); };
+      octx.lineJoin = 'round';
+      path(C.INNER);
+      octx.fillStyle = st.speaking ? 'rgba(255,90,120,.35)' : 'rgba(255,255,255,.12)';
+      octx.fill();
+      octx.lineWidth = lw; octx.strokeStyle = st.speaking ? '#ffd0d8' : 'rgba(255,255,255,.7)'; octx.stroke();
+      path(C.OUTER);
+      octx.lineWidth = lw * 1.4; octx.strokeStyle = st.speaking ? '#ff5c7a' : 'rgba(255,92,122,.85)'; octx.stroke();
+      octx.fillStyle = '#fff';
+      for (const i of [61, 291, 0, 17, 13, 14]) { octx.beginPath(); octx.arc(lm[i].x * w, lm[i].y * h, lw * 1.3, 0, Math.PI * 2); octx.fill(); }
+    }
+    if (S.mouthCam && !mouthCam.hidden) {
+      let x0 = 1, x1 = 0, y0 = 1, y1 = 0;
+      for (const i of C.OUTER) { x0 = Math.min(x0, lm[i].x); x1 = Math.max(x1, lm[i].x); y0 = Math.min(y0, lm[i].y); y1 = Math.max(y1, lm[i].y); }
+      const cx = (x0 + x1) / 2 * w, cy = (y0 + y1) / 2 * h;
+      const bw = (x1 - x0) * w * 1.7, bh = bw * 140 / 240;
+      mctx.drawImage(video, cx - bw / 2, cy - bh / 2, bw, bh, 0, 0, mouthCam.width, mouthCam.height);
+    }
+  }
+
+  function hud(st) {
+    const tc = $('talkChip');
+    tc.textContent = st.calibrating ? 'Calibrating…' : st.speaking ? (S.mode === 'hold' ? 'Recording' : 'Lips moving') : (S.mode === 'hold' ? 'Hold Space to record' : 'Watching');
+    tc.classList.toggle('on', st.speaking);
+    $('visChip').textContent = 'Mouth: ' + C.VISEME_LABEL[st.vis];
+    $('exprChip').textContent = C.EXPR_LABEL[st.exprTop];
+    stage.classList.toggle('talking', st.speaking);
+  }
+
+  // Clear the previous subtitle as soon as new speech starts, so it never covers the mouth.
+  function onSpeaking(on) {
+    if (on) $('caption').classList.remove('show');
+  }
+
+  // ---------------------------------------------------------------------------
+  // Live signals panel
+  // ---------------------------------------------------------------------------
+  const signalsOpen = () => !$('p-signals').hidden;
+  let drawTick = 0;
+
+  function pushHistory(st) {
+    hist.push({ t: st.t, open: st.open, motion: st.motion, on: st.on, speaking: st.speaking });
+    while (hist.length && st.t - hist[0].t > 6000) hist.shift();
+    if (!signalsOpen() || (drawTick++ & 1)) return;
+    drawTimeline();
+    if (st.expr) drawExpr(st);
+  }
+
+  function drawTimeline() {
+    const cv = $('timeline'), dpr = window.devicePixelRatio || 1;
+    const W = cv.clientWidth, H = cv.clientHeight;
+    if (!W) return;
+    if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const g = cv.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    if (hist.length < 2) return;
+    const css = getComputedStyle(document.body);
+    const red = matchMedia('(prefers-color-scheme: dark)').matches ? '#ff6d86' : '#c42340';
+    const ink = css.color, now = hist[hist.length - 1].t, padR = 92;
+    const X = t => (W - padR) * (1 - (now - t) / 6000);
+    const maxM = Math.max(0.2, ...hist.map(p => Math.max(p.motion, p.on * 1.3)));
+    const Ym = v => H - 8 - (H - 16) * Math.min(1, v / maxM);
+    const Yo = v => H - 8 - (H - 16) * Math.min(1, Math.max(0, v) / 0.15);
+    g.fillStyle = 'rgba(196,35,64,.16)';
+    let s0 = null;
+    for (const p of hist) {
+      if (p.speaking && s0 === null) s0 = p.t;
+      if (!p.speaking && s0 !== null) { g.fillRect(X(s0), 0, X(p.t) - X(s0), H); s0 = null; }
+    }
+    if (s0 !== null) g.fillRect(X(s0), 0, X(now) - X(s0), H);
+    const line = (fn, color, width, dash) => {
+      g.beginPath(); g.setLineDash(dash || []);
+      hist.forEach((p, i) => (i ? g.lineTo(X(p.t), fn(p)) : g.moveTo(X(p.t), fn(p))));
+      g.strokeStyle = color; g.lineWidth = width; g.stroke(); g.setLineDash([]);
+    };
+    line(p => Ym(p.on), ink, 1, [4, 4]);
+    line(p => Ym(p.motion), ink, 1.5);
+    line(p => Yo(p.open), red, 2.5);
+    const last = hist[hist.length - 1];
+    g.font = '13px "Atkinson Hyperlegible", system-ui, sans-serif';
+    const labels = [[Yo(last.open), 'lip opening', red], [Ym(last.motion), 'movement', ink], [Ym(last.on), 'trigger level', ink]]
+      .sort((a, b) => a[0] - b[0]);
+    for (let i = 0; i < labels.length; i++) {
+      if (i) labels[i][0] = Math.max(labels[i][0], labels[i - 1][0] + 15);
+      labels[i][0] = Math.min(Math.max(labels[i][0], 12), H - 4);
+    }
+    for (let i = labels.length - 2; i >= 0; i--) labels[i][0] = Math.min(labels[i][0], labels[i + 1][0] - 15);
+    for (const [y, txt, col] of labels) { g.fillStyle = col; g.fillText(txt, W - padR + 6, y + 4); }
+  }
+
+  function drawExpr(st) {
+    const box = $('exprBars');
+    if (!box.children.length) {
+      box.innerHTML = C.EXPRS.map(k => `<div class="brow" data-k="${k}"><span>${C.EXPR_LABEL[k]}</span><div class="track"><div class="fill"></div></div><span>0%</span></div>`).join('');
+    }
+    for (const row of box.children) {
+      const k = row.dataset.k, v = st.expr[k] || 0;
+      row.querySelector('.fill').style.width = Math.round(v * 100) + '%';
+      row.lastElementChild.textContent = Math.round(v * 100) + '%';
+      row.classList.toggle('top', k === st.exprTop);
+    }
+  }
+
+  function trackVisemes(v, speaking) {
+    if (v === visRun.v) { visRun.n++; } else { visRun = { v, n: 1 }; }
+    if (visRun.n !== 3 || (v === '_' && !speaking)) return;
+    if (visLive[visLive.length - 1] === v) return;
+    visLive.push(v);
+    if (visLive.length > 18) visLive.shift();
+    if (signalsOpen()) $('visStrip').innerHTML = visLive.map(x => `<span class="vchip">${esc(C.VISEME_LABEL[x])}</span>`).join('');
+  }
+
+  // ---------------------------------------------------------------------------
+  // Utterances: training or reading
+  // ---------------------------------------------------------------------------
+  const altList = list => list.slice(0, 5).map(x => ({ pid: x.phrase.id, text: x.phrase.text, conf: x.conf }));
+  const segSample = frames => C.makeSample({ frames, dur: frames[frames.length - 1].t - frames[0].t, vis: C.collapseVisemes(frames) });
+
+  function onUtterance(utt) {
+    if (training) { trainingSample(utt); return; }
+    if (!store.phrases.length) { caption('Add some words first', 2500); return; }
+    let words = [];
+    if (rec.mode() === 'trained' && S.reading === 'sentence') {
+      // Sentence: the sequence of recorded words that best explains the movement.
+      const r = rec.readSentence(utt);
+      for (const w of (r ? r.words : [])) {
+        let seg = utt.frames.filter(f => f.t >= w.start - 25 && f.t <= w.end + 25);
+        if (seg.length < 2) seg = utt.frames;
+        const ranked = rec.rankSegment(seg);
+        const own = ranked.find(x => x.phrase === w.phrase);
+        const conf = own ? own.conf : 0;
+        words.push({ id: C.makeId(), pid: w.phrase.id, text: w.phrase.text, conf,
+          unsure: !ranked.length || ranked[0].phrase !== w.phrase || conf < 0.3,
+          alts: altList(ranked), sample: segSample(seg), learned: null });
+      }
+    } else {
+      // One recorded phrase (or a rough mouth-shape guess when nothing is recorded).
+      const r = rec.classify(utt);
+      if (r && r.list.length) {
+        const top = r.list[0];
+        words.push({ id: C.makeId(), pid: top.phrase.id, text: top.phrase.text, conf: top.conf, unsure: r.unsure,
+          alts: altList(r.list), sample: C.makeSample(utt), learned: null });
+      }
+    }
+    if (S.hideUnsure && rec.mode() === 'trained') words = words.filter(w => !w.unsure);
+    if (!words.length) { caption('Not sure what was said<small>try again, a little slower</small>', 2500); return; }
+    const sent = { id: C.makeId(), words, expr: utt.expr };
+    transcript.push(sent);
+    selected = words[words.length - 1].id;
+    renderTranscript();
+    const tag = sent.expr !== 'neutral' ? `<small>${esc(C.EXPR_LABEL[sent.expr].toLowerCase())}</small>` : '';
+    caption(words.map(w => esc(w.text) + (w.unsure ? '?' : '')).join(' ') + tag, 4000);
+    if (S.speakEach) speak(sentenceText(sent));
+  }
+
+  // ---------------------------------------------------------------------------
+  // Transcript and corrections
+  // ---------------------------------------------------------------------------
+  const transcript = [];   // sentences: { id, words: [word], expr }
+  let selected = null;     // id of the selected word
+
+  const sentenceText = s => s.words.map(w => w.text).join(' ');
+  function findWord(id) {
+    for (const s of transcript) { const w = s.words.find(x => x.id === id); if (w) return { s, w }; }
+    return null;
+  }
+  function unlearn(w) {
+    if (!w.learned) return;
+    const p = phraseById(w.learned);
+    if (p) p.samples = p.samples.filter(x => x !== w.sample);
+    w.learned = null;
+    recordingsChanged();
+  }
+  const lastWordId = () => { const s = transcript[transcript.length - 1]; return s ? s.words[s.words.length - 1].id : null; };
+
+  function renderTranscript() {
+    const el = $('transcript');
+    if (!transcript.length) {
+      el.innerHTML = '<span class="empty">Sentences appear here as they are read from the lips. Tap a word to correct it.</span>';
+      $('alts').hidden = true;
+      return;
+    }
+    el.innerHTML = transcript.map(s => {
+      const tag = s.expr !== 'neutral' ? ` <span class="tagx">${esc(C.EXPR_LABEL[s.expr].toLowerCase())}</span>` : '';
+      return '<span class="sent">' + s.words.map(w => {
+        const cls = 'w' + (w.id === selected ? ' sel' : '') + (w.unsure ? ' unsure' : '');
+        return `<button type="button" class="${cls}" data-id="${w.id}" title="Tap to correct">${esc(w.text)}${w.unsure ? '?' : ''}</button>`;
+      }).join(' ') + tag + '</span>';
+    }).join('');
+    el.scrollTop = el.scrollHeight;
+    renderAlts();
+  }
+
+  function renderAlts() {
+    const box = $('alts');
+    const f = findWord(selected);
+    if (!f) { box.hidden = true; return; }
+    const e = f.w;
+    box.hidden = false;
+    const others = e.alts.filter(a => a.pid !== e.pid && phraseById(a.pid)).slice(0, 3);
+    const pct = c => `<span class="conf">${Math.round(c * 100)}%</span>`;
+    box.innerHTML =
+      `<span class="lbl">${e.corrected ? 'Corrected to' : 'Read as'} <b>${esc(e.text)}</b>${e.corrected ? '' : ' ' + pct(e.conf)}. ${others.length ? 'Or was it:' : ''}</span>` +
+      others.map(a => `<button type="button" class="btn sm" data-pick="${a.pid}">${esc(a.text)} ${pct(a.conf)}</button>`).join('') +
+      `<label class="sr" for="altSel">Choose another word</label><select id="altSel"><option value="">Another word…</option>` +
+      store.phrases.map(p => `<option value="${p.id}">${esc(p.text)}</option>`).join('') + `</select>` +
+      `<form id="altForm"><label class="sr" for="altNew">Type what was said</label><input id="altNew" placeholder="Something else" maxlength="60" autocomplete="off"><button class="btn sm" type="submit">Save</button></form>` +
+      `<button type="button" class="btn ghost sm" data-del="1">Remove word</button>`;
+  }
+
+  function correct(entry, pid) {
+    const p = phraseById(pid);
+    if (!p) return;
+    if (entry.learned) unlearn(entry);
+    entry.pid = p.id; entry.text = p.text; entry.unsure = false; entry.corrected = true;
+    if (S.learn && entry.sample) { p.samples.push(entry.sample); entry.learned = p.id; recordingsChanged(); }
+    renderTranscript();
+    caption(esc(p.text), 2000);
+    if (S.learn) toast(`Learned: that movement means “${p.text}”.`);
+  }
+
+  $('transcript').addEventListener('click', ev => {
+    const b = ev.target.closest('.w');
+    if (!b) return;
+    selected = b.dataset.id; renderTranscript();
+  });
+  $('alts').addEventListener('click', ev => {
+    const f = findWord(selected);
+    if (!f) return;
+    const pick = ev.target.closest('[data-pick]');
+    if (pick) correct(f.w, pick.dataset.pick);
+    if (ev.target.closest('[data-del]')) {
+      unlearn(f.w);
+      f.s.words.splice(f.s.words.indexOf(f.w), 1);
+      if (!f.s.words.length) transcript.splice(transcript.indexOf(f.s), 1);
+      selected = lastWordId();
+      renderTranscript();
+    }
+  });
+  $('alts').addEventListener('change', ev => {
+    if (ev.target.id !== 'altSel' || !ev.target.value) return;
+    const f = findWord(selected);
+    if (f) correct(f.w, ev.target.value);
+  });
+  $('alts').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const text = $('altNew').value.trim().replace(/\s+/g, ' ');
+    const f = findWord(selected);
+    if (!text || !f) return;
+    let p = store.phrases.find(x => x.text.toLowerCase() === text.toLowerCase());
+    if (!p) { p = C.newPhrase(text); store.phrases.push(p); rec.setPhrases(store.phrases); renderPhrases(); save(); }
+    correct(f.w, p.id);
+  });
+
+  const transcriptText = () => transcript.map(sentenceText).join('. ');
+  $('speakBtn').addEventListener('click', () => (transcript.length ? speak(transcriptText()) : toast('Nothing to speak yet.')));
+  $('copyBtn').addEventListener('click', async () => {
+    if (!transcript.length) { toast('Nothing to copy yet.'); return; }
+    try { await navigator.clipboard.writeText(transcriptText()); toast('Copied the text.'); }
+    catch (e) { toast('Copy is not allowed here. Select the text and copy it instead.'); }
+  });
+  $('undoBtn').addEventListener('click', () => {
+    const s = transcript.pop();
+    if (!s) return;
+    s.words.forEach(unlearn);
+    selected = lastWordId();
+    renderTranscript();
+  });
+  $('clearBtn').addEventListener('click', () => { transcript.length = 0; selected = null; renderTranscript(); });
+
+  // ---------------------------------------------------------------------------
+  // Phrases and training
+  // ---------------------------------------------------------------------------
+  let training = null;   // { queue: [phraseId], idx, history: [[pid, sample]], readyAt }
+  let evalTimer = 0, lastEval = null;
+
+  function recordingsChanged() {
+    rec.refresh();
+    save();
+    renderPhrases();
+    clearTimeout(evalTimer);
+    evalTimer = setTimeout(runEval, 900);
+  }
+
+  async function runEval() {
+    const line = $('accLine');
+    const res = await rec.evaluate((i, n) => { line.textContent = `Checking recordings… ${i} of ${n}`; });
+    lastEval = res;
+    renderSummary();
+  }
+
+  function renderSummary() {
+    const trained = store.phrases.filter(p => p.samples.length).length;
+    const total = store.phrases.reduce((s, p) => s + p.samples.length, 0);
+    const mode = rec.mode();
+    $('trainSummary').textContent = !store.phrases.length ? 'Add the words you want to read.'
+      : mode === 'trained' ? `${trained} of ${store.phrases.length} words recorded (${total} recordings). ` +
+        (S.reading === 'sentence' ? 'Mouth a sentence made of recorded words, then pause.' : 'Mouth one recorded phrase, then pause.')
+      : 'Nothing recorded yet, so the reader can only guess roughly from mouth shapes. Record each word a few times to read sentences.';
+    const badge = $('modeBadge');
+    badge.textContent = mode === 'trained' ? `Reading sentences from ${trained} recorded words` : 'Rough guesses: not trained yet';
+    badge.classList.toggle('trained', mode === 'trained');
+    $('accLine').textContent = lastEval
+      ? `Self-test: ${Math.round(lastEval.acc * 100)}% of ${lastEval.n} recordings are read correctly when left out of training.`
+      : mode === 'trained' ? 'Record each word at least twice to see an accuracy estimate.' : '';
+  }
+
+  function renderPhrases() {
+    const cur = training ? training.queue[training.idx] : null;
+    $('phraseList').innerHTML = store.phrases.map(p => {
+      const n = p.samples.length, want = Math.max(S.perPhrase, n);
+      const dots = n <= 8 ? Array.from({ length: Math.min(want, 8) }, (_, i) => `<i class="${i < n ? 'f' : ''}"></i>`).join('') : '';
+      return `<li class="${p.id === cur ? 'now' : ''}"><span class="ptext">${esc(p.text)}</span>` +
+        `<span class="dots" title="${n} recording${n === 1 ? '' : 's'}">${dots}<span>${n}</span></span>` +
+        `<button type="button" class="btn sm" data-rec="${p.id}">Record</button>` +
+        `<button type="button" class="btn ghost sm x" data-x="${p.id}" aria-label="Remove ${esc(p.text)}">×</button></li>`;
+    }).join('') || '<li><span class="muted">No words yet. Add one above or pick a set.</span></li>';
+    renderSummary();
+  }
+
+  function startTraining(queue) {
+    if (!running) { toast('Start the camera first.'); return; }
+    if (!landmarker) { toast('The face tracker is still loading.'); return; }
+    if (!queue.length) { toast(`Every word already has ${S.perPhrase} recordings. Raise “Recordings per word” in Settings to add more.`, 5000); return; }
+    training = { queue, idx: 0, history: [], readyAt: performance.now() + 600 };
+    $('guidedBtn').textContent = 'Stop training';
+    showPrompt();
+  }
+
+  function guidedQueue() {
+    const q = [];
+    for (let r = 1; r <= S.perPhrase; r++) for (const p of store.phrases) if (p.samples.length < r) q.push(p.id);
+    return q;
+  }
+
+  function showPrompt() {
+    const p = phraseById(training.queue[training.idx]);
+    if (!p) { nextPrompt(); return; }
+    $('prompt').hidden = false;
+    $('prompt').classList.remove('got');
+    stage.classList.add('training');
+    $('promptText').textContent = p.text;
+    $('promptMeta').textContent = training.queue.length > 1 ? `${training.idx + 1} of ${training.queue.length}` +
+      (S.mode === 'hold' ? ' · hold Space while mouthing' : ' · pause when done') : (S.mode === 'hold' ? 'Hold Space while mouthing' : 'Pause when done');
+    $('promptRedo').hidden = !training.history.length;
+    $('caption').classList.remove('show');
+    renderPhrases();
+  }
+
+  function nextPrompt() {
+    training.idx++;
+    training.readyAt = Math.max(training.readyAt, performance.now());
+    if (training.idx >= training.queue.length) { finishTraining(); return; }
+    showPrompt();
+  }
+
+  function trainingSample(utt) {
+    // Ignore movement that began before this prompt was shown (the first 250 ms is pre-roll).
+    // In hold-to-talk mode every press is a deliberate recording, so nothing is left over.
+    if (S.mode !== 'hold' && utt.start + 250 < training.readyAt) return;
+    const p = phraseById(training.queue[training.idx]);
+    if (!p) { nextPrompt(); return; }
+    const s = C.makeSample(utt);
+    p.samples.push(s);
+    training.history.push([p.id, s]);
+    $('prompt').classList.add('got');
+    $('promptMeta').textContent = 'Got it';
+    rec.refresh(); save();
+    const tr = training;
+    setTimeout(() => { if (training === tr) nextPrompt(); }, 450);
+    training.readyAt = performance.now() + 450;
+  }
+
+  function finishTraining() {
+    const n = training.history.length;
+    stopTraining();
+    toast(n ? `Training saved: ${n} new recording${n === 1 ? '' : 's'}.` : 'Training stopped.');
+  }
+
+  function stopTraining() {
+    training = null;
+    $('prompt').hidden = true;
+    stage.classList.remove('training');
+    $('guidedBtn').textContent = 'Start guided training';
+    recordingsChanged();
+  }
+
+  $('guidedBtn').addEventListener('click', () => (training ? finishTraining() : startTraining(guidedQueue())));
+  $('promptStop').addEventListener('click', finishTraining);
+  $('promptSkip').addEventListener('click', () => training && nextPrompt());
+  $('promptRedo').addEventListener('click', () => {
+    if (!training || !training.history.length) return;
+    const [pid, s] = training.history.pop();
+    const p = phraseById(pid);
+    if (p) p.samples = p.samples.filter(x => x !== s);
+    rec.refresh(); save();
+    training.idx = Math.max(0, training.idx - 1);
+    if (training.queue[training.idx] !== pid) training.queue.splice(training.idx, 0, pid);
+    training.readyAt = performance.now() + 700;
+    showPrompt();
+  });
+
+  $('phraseList').addEventListener('click', ev => {
+    const r = ev.target.closest('[data-rec]');
+    if (r) { if (training) finishTraining(); startTraining([r.dataset.rec]); return; }
+    const x = ev.target.closest('[data-x]');
+    if (!x) return;
+    if (!x.classList.contains('armed')) {
+      x.classList.add('armed'); x.textContent = 'Remove?';
+      setTimeout(() => { if (x.isConnected) { x.classList.remove('armed'); x.textContent = '×'; } }, 3000);
+      return;
+    }
+    if (training) finishTraining();
+    store.phrases = store.phrases.filter(p => p.id !== x.dataset.x);
+    rec.setPhrases(store.phrases);
+    recordingsChanged();
+  });
+
+  $('addForm').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const inp = $('newPhrase'), text = inp.value.trim().replace(/\s+/g, ' ');
+    if (!text) return;
+    if (store.phrases.some(p => p.text.toLowerCase() === text.toLowerCase())) { toast('That word is already in the list.'); return; }
+    store.phrases.push(C.newPhrase(text));
+    inp.value = '';
+    rec.setPhrases(store.phrases);
+    recordingsChanged();
+  });
+
+  document.querySelectorAll('[data-pack]').forEach(b => b.addEventListener('click', () => {
+    const have = new Set(store.phrases.map(p => p.text.toLowerCase()));
+    let added = 0;
+    for (const [t, v] of C.PACKS[b.dataset.pack]) if (!have.has(t.toLowerCase())) { store.phrases.push(C.newPhrase(t, v)); added++; }
+    rec.setPhrases(store.phrases);
+    recordingsChanged();
+    toast(added ? `Added ${added} word${added === 1 ? '' : 's'}.` : 'Those words are already in the list.');
+  }));
+
+  $('exportBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ app: 'lip-reader', version: 1, phrases: store.phrases })], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'lip-reader-recordings.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+  $('importFile').addEventListener('change', async ev => {
+    const f = ev.target.files[0];
+    ev.target.value = '';
+    if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (!data || !Array.isArray(data.phrases)) throw new Error('not a recordings file');
+      let n = 0;
+      for (const ip of data.phrases) {
+        if (!ip || typeof ip.text !== 'string' || !Array.isArray(ip.samples)) continue;
+        const samples = ip.samples.filter(s => s && Array.isArray(s.f) && s.f.length === C.RL * C.D && s.f.every(Number.isFinite))
+          .map(s => ({ f: s.f, d: +s.d || 800, v: typeof s.v === 'string' ? s.v.replace(/[^PFUOAET]/g, '') : '', t: +s.t || Date.now() }));
+        let p = store.phrases.find(x => x.text.toLowerCase() === ip.text.toLowerCase());
+        if (!p) { p = C.newPhrase(ip.text.slice(0, 60)); store.phrases.push(p); }
+        p.samples.push(...samples); n += samples.length;
+      }
+      rec.setPhrases(store.phrases);
+      recordingsChanged();
+      toast(`Imported ${n} recording${n === 1 ? '' : 's'}.`);
+    } catch (e) { toast('That file could not be imported: ' + e.message); }
+  });
+
+  // ---------------------------------------------------------------------------
+  // Hold to talk
+  // ---------------------------------------------------------------------------
+  const isField = el => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+  function holdDown() {
+    if (S.mode !== 'hold' || !running || !landmarker) return;
+    eng.holdStart(performance.now());
+    $('holdBtn').classList.add('holding');
+  }
+  function holdUp() {
+    if (!eng.holding) return;
+    eng.holdEnd();
+    $('holdBtn').classList.remove('holding');
+  }
+  document.addEventListener('keydown', ev => {
+    if (ev.code === 'Escape' && training) { finishTraining(); return; }
+    if (ev.code !== 'Space' || isField(ev.target) || S.mode !== 'hold' || !running) return;
+    ev.preventDefault();
+    if (!ev.repeat) holdDown();
+  });
+  document.addEventListener('keyup', ev => { if (ev.code === 'Space' && S.mode === 'hold') { ev.preventDefault(); holdUp(); } });
+  const hb = $('holdBtn');
+  hb.addEventListener('pointerdown', ev => { ev.preventDefault(); hb.setPointerCapture(ev.pointerId); holdDown(); });
+  hb.addEventListener('pointerup', holdUp);
+  hb.addEventListener('pointercancel', holdUp);
+  hb.addEventListener('contextmenu', ev => ev.preventDefault());
+  window.addEventListener('blur', holdUp);
+
+  // ---------------------------------------------------------------------------
+  // Tabs and settings
+  // ---------------------------------------------------------------------------
+  const tabs = [...document.querySelectorAll('[role=tab]')];
+  function selectTab(tab) {
+    for (const t of tabs) {
+      const on = t === tab;
+      t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
+      $(t.getAttribute('aria-controls')).hidden = !on;
+    }
+    if (tab.id === 't-signals') {
+      $('visStrip').innerHTML = visLive.length ? visLive.map(x => `<span class="vchip">${esc(C.VISEME_LABEL[x])}</span>`).join('')
+        : '<span class="muted small">Start the camera to see mouth shapes.</span>';
+      drawTimeline();
+      if (lastState) drawExpr(lastState);
+      else drawExpr({ expr: { neutral: 1 }, exprTop: 'neutral' });
+    }
+  }
+  tabs.forEach((t, i) => {
+    t.tabIndex = i ? -1 : 0;
+    t.addEventListener('click', () => selectTab(t));
+    t.addEventListener('keydown', ev => {
+      const d = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      const n = tabs[(i + d + tabs.length) % tabs.length];
+      n.focus(); selectTab(n);
+    });
+  });
+
+  const bindings = [
+    ['sMode', 'mode', 'value'], ['sRead', 'reading', 'value'], ['sSens', 'sensitivity', 'num'], ['sPause', 'pauseMs', 'num'], ['sPer', 'perPhrase', 'num'],
+    ['sLearn', 'learn', 'check'], ['sSpeak', 'speakEach', 'check'], ['sHide', 'hideUnsure', 'check'],
+    ['sOutline', 'outline', 'check'], ['sMouth', 'mouthCam', 'check'], ['sMirror', 'mirror', 'check'],
+  ];
+  function showOutputs() {
+    $('oSens').textContent = S.sensitivity;
+    $('oPause').textContent = (S.pauseMs / 1000).toFixed(2).replace(/0$/, '') + ' s';
+  }
+  for (const [id, key, kind] of bindings) {
+    const el = $(id);
+    if (kind === 'check') el.checked = !!S[key]; else el.value = S[key];
+    el.addEventListener(kind === 'check' ? 'change' : 'input', () => {
+      if (kind === 'check') S[key] = el.checked;
+      else if (kind === 'num') {
+        const v = Number(el.value);
+        if (!Number.isFinite(v) || el.value === '') return;
+        S[key] = Math.min(Number(el.max), Math.max(Number(el.min), Math.round(v)));
+      } else S[key] = el.value;
+      if (key === 'mode' && S.mode === 'auto' && eng.holding) holdUp();
+      applySettings(); showOutputs(); save();
+      if (key === 'perPhrase' || key === 'reading') renderPhrases();
+    });
+  }
+  showOutputs();
+
+  $('sCam').addEventListener('change', async () => {
+    S.deviceId = $('sCam').value; save();
+    if (running) { stopCamera(); await startCamera(); }
+  });
+  $('recalBtn').addEventListener('click', () => {
+    if (!running) { toast('Start the camera first.'); return; }
+    beginCalibration();
+  });
+  $('wipeBtn').addEventListener('click', ev => {
+    const b = ev.currentTarget;
+    if (!b.classList.contains('armed')) {
+      b.classList.add('armed'); b.textContent = 'Tap again to delete every recording';
+      setTimeout(() => { b.classList.remove('armed'); b.textContent = 'Delete all recordings'; }, 4000);
+      return;
+    }
+    b.classList.remove('armed'); b.textContent = 'Delete all recordings';
+    if (training) finishTraining();
+    for (const p of store.phrases) p.samples = [];
+    for (const t of transcript) for (const w of t.words) w.learned = null;
+    lastEval = null;
+    recordingsChanged();
+    toast('All recordings deleted.');
+  });
+
+  $('startBtn').addEventListener('click', startCamera);
+  $('camBtn').addEventListener('click', () => (running ? stopCamera() : startCamera()));
+  document.addEventListener('visibilitychange', () => { if (document.hidden && eng.holding) holdUp(); });
+
+  // ---------------------------------------------------------------------------
+  // Boot
+  // ---------------------------------------------------------------------------
+  applySettings();
+  renderPhrases();
+  renderTranscript();
+  if (rec.mode() === 'trained') runEval();
+  if (window.isSecureContext === false) {
+    $('introNote').textContent = 'The camera only works on a secure page. Open this page over https, or from http://localhost.';
+  }
+  // Exposed for automated tests and debugging.
+  window.lipReader = { store, rec, eng, transcript, startTraining, guidedQueue };
+})();
+</script>
 </body>
 </html>
