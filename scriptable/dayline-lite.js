@@ -371,10 +371,29 @@ render();
 }
 
 // ── main ──
+async function access() {
+  const missing = [];
+  let cals = [], lists = [];
+  try { cals = await Calendar.forEvents(); } catch (e) {}
+  try { lists = await Calendar.forReminders(); } catch (e) {}
+  if (!cals.length) missing.push("Calendars");
+  if (!lists.length) missing.push("Reminders");
+  return missing;
+}
 if (config.runsInWidget || config.runsInAccessoryWidget) {
   Script.setWidget(await widget(config.widgetFamily, (args.widgetParameter || "").trim().toLowerCase()));
 } else {
-  const d = (args.queryParameters || {}).date;
-  await app(/^\d{4}-\d\d-\d\d$/.test(d || "") ? d : null);
+  const missing = await access();
+  if (missing.length) {
+    const a = new Alert();
+    a.title = "Dayline needs access";
+    a.message = `Scriptable can't read your ${missing.join(" and ")}.\n\nOpen Settings → Apps → Scriptable. Set Calendars to Full Access and turn Reminders on. Then run Dayline again.`;
+    a.addAction("Open Settings");
+    a.addCancelAction("Later");
+    if (await a.present() === 0) Safari.open("app-settings:");
+  } else {
+    const d = (args.queryParameters || {}).date;
+    await app(/^\d{4}-\d\d-\d\d$/.test(d || "") ? d : null);
+  }
 }
 Script.complete();
