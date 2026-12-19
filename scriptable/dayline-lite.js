@@ -275,7 +275,8 @@ async function app(selected) {
   let open = true;
   const closed = wv.present(true).then(() => { open = false; });
   while (open) {
-    const msg = await Promise.race([wv.evaluateJavaScript("wait(completion)", true), closed]);
+    let msg = null;
+    try { msg = await Promise.race([wv.evaluateJavaScript("wait(completion)", true), closed]); } catch (e) { break; }
     if (!open || !msg) break;
     const m = JSON.parse(msg), n = NATIVE[m.id];
     try {
@@ -291,18 +292,17 @@ async function app(selected) {
         }
       }
     } catch (e) { console.error(e); }
-    await wv.evaluateJavaScript(`update(${JSON.stringify(pack(await range()))})`);
+    try { await wv.evaluateJavaScript(`update(${JSON.stringify(pack(await range()))})`); } catch (e) { break; }
   }
 }
 
 function page(data) {
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F2F4FA;--card:#fff;--line:#E6E9F2;--ink:#0E1530;--mute:#8A91AB;--acc:#3451E8;--wk:#F5F6FA;--serif:"Instrument Serif",Georgia,serif}
+:root{--bg:#F2F4FA;--card:#fff;--line:#E6E9F2;--ink:#0E1530;--mute:#8A91AB;--acc:#3451E8;--wk:#F5F6FA;--serif:ui-serif,"New York",Georgia,serif}
 @media(prefers-color-scheme:dark){:root{--bg:#0A0E1C;--card:#131A2D;--line:#232B45;--ink:#EEF1FA;--mute:#7C84A3;--acc:#6A82FF;--wk:#10162A}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;padding:16px 14px 40px;background:var(--bg);color:var(--ink);font:14px Geist,-apple-system,sans-serif}
+body{margin:0;padding:16px 14px 40px;background:var(--bg);color:var(--ink);font:14px -apple-system,system-ui,sans-serif}
 button,input,select{font:inherit;color:inherit;border:0;background:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px}
 h1{font:400 40px/1 var(--serif);margin:4px 0 14px}h2{font:400 26px var(--serif);margin:0;flex:1}h3{font:400 22px var(--serif);margin:0 0 2px}
@@ -326,8 +326,10 @@ h1{font:400 40px/1 var(--serif);margin:4px 0 14px}h2{font:400 26px var(--serif);
 .add{display:grid;gap:8px;margin-top:12px}.add input,.add select{height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card)}
 .btn{height:44px;border-radius:99px;background:var(--acc);color:#fff;font-weight:600}
 .badge{background:var(--wk);border-radius:8px;padding:3px 7px;font-size:12px;font-weight:600}
-</style></head><body><div id="app"></div><script>
-let D=${JSON.stringify(data).replace(/</g, "\\u003c")},view=new Date(D.sel+"T00:00"),waiter=null,queue=[];
+</style></head><body><div id="app"><p style="padding:20px">Loading…</p></div><script>
+window.onerror=function(m,s,l){document.getElementById("app").innerHTML='<div class="card">Dayline hit an error: '+String(m).replace(/</g,"&lt;")+" (line "+l+")</div>"};
+const pk=k=>{const a=k.split("-");return new Date(+a[0],a[1]-1,+a[2])};
+let D=${JSON.stringify(data).replace(/</g, "\\u003c")},view=pk(D.sel),waiter=null,queue=[];
 const MON=${JSON.stringify(MON)},WD=${JSON.stringify(WD)};
 const p2=n=>String(n).padStart(2,"0"),key=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -347,11 +349,11 @@ function render(){
   let cells="";for(let i=0;i<7;i++)cells+='<div class="wd">'+WD[(i+(D.monday?1:0))%7].slice(0,3).toUpperCase()+"</div>";
   for(let i=0;i<42;i++){const d=new Date(y,m,1-off+i),k=key(d),dw=d.getDay();
     cells+='<div class="cell'+(dw%6===0?" wk":"")+(d.getMonth()!==m?" out":"")+(k===t?" now":"")+(k===D.sel?" sel":"")+'" onclick="pick(\\''+k+'\\')"><b>'+d.getDate()+'</b><div class="dots">'+(by[k]||[]).slice(0,3).map(x=>'<i style="background:'+cat(x.cat).color+'"></i>').join("")+"</div></div>"}
-  const s=new Date(D.sel+"T00:00"),list=by[D.sel]||[],ev=list.filter(i=>i.kind==="event"),todo=D.items.filter(i=>i.kind==="task"&&(D.sel===t?i.date<=t:i.date===D.sel));
+  const s=pk(D.sel),list=by[D.sel]||[],ev=list.filter(i=>i.kind==="event"),todo=D.items.filter(i=>i.kind==="task"&&(D.sel===t?i.date<=t:i.date===D.sel));
   const hours=ev.filter(i=>i.time).reduce((a,i)=>a+i.dur,0)/60;
   const ev_html=ev.map(i=>'<div class="item" onclick="send({type:\\'open\\',id:\\''+i.id+'\\'})"><div class="t">'+fmt(i.time)+'</div><div class="bar" style="background:'+cat(i.cat).color+'"></div><div class="x"><div>'+esc(i.title)+'</div><div class="sub">'+esc(i.loc||i.cal)+"</div></div></div>").join("")||'<p class="sub">Nothing scheduled.</p>';
   const todo_html=todo.concat(D.sel===t?D.undated:[]).map(i=>'<div class="item"><button class="ck" style="border-color:'+cat(i.cat).color+'" onclick="done(\\''+i.id+'\\')"></button><div class="x"><div>'+esc(i.title)+'</div><div class="sub">'+(i.date?(i.date<t?"Overdue · ":"")+fmt(i.time):"No date")+" · "+esc(i.cal)+"</div></div></div>").join("")||'<p class="sub">No tasks.</p>';
-  const up=D.items.filter(i=>i.date>t).slice(0,8).map(i=>{const n=Math.round((new Date(i.date+"T00:00")-new Date(t+"T00:00"))/864e5);
+  const up=D.items.filter(i=>i.date>t).slice(0,8).map(i=>{const n=Math.round((pk(i.date)-pk(t))/864e5);
     return '<div class="item"><div class="t" style="color:'+cat(i.cat).color+'">'+MON[+i.date.slice(5,7)-1].slice(0,3).toUpperCase()+"<br>"+(+i.date.slice(8))+'</div><div class="x"><div>'+esc(i.title)+'</div><div class="sub">'+fmt(i.time)+" · "+esc(i.cal)+'</div></div><span class="badge">'+(n===1?"Tomorrow":n+"d")+"</span></div>"}).join("")||'<p class="sub">Nothing coming up.</p>';
   let times='<option value="">All day</option>';for(let h=6;h<24;h++)for(const mm of["00","30"])times+='<option value="'+p2(h)+":"+mm+'">'+fmt(p2(h)+":"+mm)+"</option>";
   document.getElementById("app").innerHTML=
@@ -360,7 +362,7 @@ function render(){
    '<div class="card"><h3>'+(D.sel===t?"Today":WD[s.getDay()])+'</h3><div class="sub">'+s.getDate()+" "+MON[s.getMonth()]+" · "+list.length+" things · "+(Math.round(hours*10)/10)+'h booked</div><div class="lab">Schedule</div>'+ev_html+'<div class="lab">To do</div>'+todo_html+
    '<div class="add"><input id="ttl" placeholder="Add to '+(D.sel===t?"today":s.getDate()+" "+MON[s.getMonth()].slice(0,3))+'…"><div class="row"><select id="knd" style="flex:1"><option value="event">Event</option><option value="task">Task</option></select><select id="tm" style="flex:1">'+times+'</select></div><button class="btn" onclick="add()">+ Add</button></div></div>'+
    '<div class="card"><h3>Coming up</h3><div class="sub">The next eight</div>'+up+"</div>"}
-function pick(k,jump){D.sel=k;if(jump)view=new Date(k+"T00:00");render()}
+function pick(k,jump){D.sel=k;if(jump)view=pk(k);render()}
 function go(n){view=new Date(view.getFullYear(),view.getMonth()+n,1);render()}
 function done(id){D.items=D.items.filter(i=>i.id!==id);D.undated=D.undated.filter(i=>i.id!==id);send({type:"done",id});render()}
 function add(){const title=document.getElementById("ttl").value.trim();if(!title)return;
@@ -380,9 +382,16 @@ async function access() {
   if (!lists.length) missing.push("Reminders");
   return missing;
 }
+async function showError(e) {
+  const a = new Alert();
+  a.title = "Dayline error";
+  a.message = String(e && e.message || e);
+  a.addAction("OK");
+  await a.present();
+}
 if (config.runsInWidget || config.runsInAccessoryWidget) {
   Script.setWidget(await widget(config.widgetFamily, (args.widgetParameter || "").trim().toLowerCase()));
-} else {
+} else try {
   const missing = await access();
   if (missing.length) {
     const a = new Alert();
@@ -395,5 +404,5 @@ if (config.runsInWidget || config.runsInAccessoryWidget) {
     const d = (args.queryParameters || {}).date;
     await app(/^\d{4}-\d\d-\d\d$/.test(d || "") ? d : null);
   }
-}
+} catch (e) { await showError(e); }
 Script.complete();
