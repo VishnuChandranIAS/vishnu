@@ -1,5 +1,5 @@
 // Dayline installer: paste into a new Scriptable script and tap ▶︎
-const url = "https://raw.githubusercontent.com/VishnuChandranIAS/vishnu/claude/charming-cannon-cm4jj2/scriptable/dayline-calendar.js";
+const url = "https://raw.githubusercontent.com/VishnuChandranIAS/vishnu/claude/charming-cannon-cm4jj2/scriptable/dayline-lite.js";
 const code = await new Request(url).loadString();
 const fm = FileManager.local();
 const folder = module.filename.substring(0, module.filename.lastIndexOf("/"));
