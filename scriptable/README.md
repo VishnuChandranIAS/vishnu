@@ -21,6 +21,10 @@ In **Shortcuts → Automation → + → App**:
 3. Script: `UsageWidget`. Turn **Run In App** off (it may be under the arrow).
 4. Parameter: `open Instagram`
 
+   Newer Scriptable versions have no Parameter or Run In App. Tap the blue arrow, set
+   **Input Type** to **Text**, enter `open Instagram`, and turn off **Show When Run**
+   and **Open When Run**.
+
 Then make a second one with **Is Closed** only, and the parameter `close Instagram`.
 
 Repeat for every app. The name must match the one in `CONFIG`

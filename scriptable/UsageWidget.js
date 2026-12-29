@@ -326,7 +326,7 @@ async function showMenu(now) {
 // ───────────── Start ─────────────
 
 const now = Date.now();
-const input = args.shortcutParameter;
+const input = args.shortcutParameter || (args.plainTexts || [])[0];
 if (input) {
   const m = String(input).trim().match(/^(open|close)\s+(.+)$/i);
   if (!m) throw new Error(`Parameter must look like "open Instagram" or "close Instagram", got "${input}"`);
