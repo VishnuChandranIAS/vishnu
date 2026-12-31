@@ -1,0 +1,31 @@
+{"harness": "1.1", 
+ "name": "Stop Scrolling",
+ "prompt": "A widget for my iPhone Home Screen that tells me the time I spend on the 5 major apps I open, and tells me to stop using them, using red and comic characters",
+ "look": {
+  "level": 4,
+  "style": "Red comic boss",
+  "idea": "Minutes on 5 apps, and an order to stop",
+  "hero": "red comic character whose temper follows the minutes",
+  "verdict": "Stop the apps!",
+  "archetype": "picture",
+  "palette": "comic red, white",
+  "type": "rounded"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "input": true,
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": "second"
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}
